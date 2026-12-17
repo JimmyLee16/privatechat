@@ -40,7 +40,7 @@ Spec đầy đủ: `generalplan.md`. Design reference: `design/*.html|png` (Stit
 `0053_rls_performance_indexes.sql` — RLS initplan + FK indexes + `cmk_select_owner` cho rotation read-back.
 `0054_message_audience_guard.sql` — expected-audience fingerprint + guarded message RPC/trigger, đóng TOCTOU giữa preflight và write.
 `0055_notification_delivery_state.sql` — notification dedupe chuyển sang lease-based delivery state (pending/sent/failed/dead + retry/backoff).
-- Audit/remediation plan và execution log: `docs/security-performance-audit-2026-11-18.md`, `docs/tasklog.md`. Các migration mới chỉ tạo file, chưa apply production; SQL/device/browser QA còn ghi rõ trong log.
+- Audit/remediation plan: `docs/security-audit-2026-10-01.md`, `docs/security-performance-audit-2026-11-18.md`. SQL negative tests nằm trong `scripts/qa/`.
 
 ## Games (12 trò cho trẻ 8–13)
 - Engines thuần TS `lib/games/engines/*` (contract `init/apply/outcome/turnSeat` — state = replay move log, JSON-serializable). Solo logic `lib/games/solo/*`.

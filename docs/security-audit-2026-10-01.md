@@ -288,7 +288,7 @@ Trạng thái sau audit, cập nhật qua 3 đợt: hotfix 0032 (đã apply) + 0
 
 Phần sai so với thực tế — phần còn lại của báo cáo giữ nguyên giá trị:
 
-1. **Open question #2 (§9) sai:** migration 0029+0030 **ĐÃ applied trên live** — verify `pg_proc` 2026-10-01: `request_group_member` + `set_own_parent_title` có mặt trên production (chi tiết: tasklog #17). Live KHÔNG chạy schema cũ 0022-era như audit lo ngại.
+1. **Open question #2 (§9) sai:** migration 0029+0030 **ĐÃ applied trên live** — verify `pg_proc` 2026-10-01: `request_group_member` + `set_own_parent_title` có mặt trên production. Live KHÔNG chạy schema cũ 0022-era như audit lo ngại.
 2. **Finding M2 sai phần "REVOKE bị mất":** 3 bảng sensitive (`webauthn_credentials`, `webauthn_challenges`, `user_key_backups`) còn **0 grant** cho anon/authenticated — REVOKE của 0001 **nguyên vẹn** trên live. Đúng là chỉ `families` + các bảng public thường giữ ALL grants (default Supabase). `rls_auto_enable` = event trigger auto-enable RLS cho bảng mới — vô hại về bảo mật, đã reconcile vào repo ở 0033 (hết drift). Phần còn lại của M2 (**source + `supabase/` untracked trong git**, `rls_auto_enable` tạo out-of-band) **vẫn đúng** — chỉ phần grants là sai.
 
 ### Trust chain redesign (ngoài phạm vi audit)
