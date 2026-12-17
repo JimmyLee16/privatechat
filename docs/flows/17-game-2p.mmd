@@ -1,0 +1,21 @@
+%%{init: {'theme':'base','themeVariables':{
+'actorBkg':'#a5d8ff','actorBorder':'#4a9eed','actorTextColor':'#0b1526','actorLineColor':'#8b5cf6',
+'signalColor':'#4a9eed','signalTextColor':'#1a1a2e','noteBkg':'#fff3bf','noteBorder':'#f08c00',
+'noteTextColor':'#331a00','activationBkg':'#c3fae8','activationBorder':'#0ca678',
+'loopTextColor':'#8b5cf6','labelTextColor':'#1a1a2e','sequenceNumberColor':'#fff'}}}%%
+sequenceDiagram
+    participant A as P1 (GamePickerSheet)
+    participant DB as game_sessions/moves
+    participant B as P2
+
+    A->>DB: insert session {pending, p1, seed, conv_id}
+    A->>B: message E2E {game:{event:invite, session_id}}
+    B->>DB: accept: p2_id=me,status=active<br/>(eq pending + p2 null — race-safe)
+    loop nước đi
+      A->>DB: game_moves seq=n (optimistic → insert)
+      B-->>B: pgc:game:{id} echo → replay engine.apply
+    end
+    Note over A,B: outcome ≠ null → finishGameSession<br/>(eq status='active' → đúng 1 client ghi)<br/>→ result msg E2E
+    opt resign / draw_offer+accept / done(async)
+      A->>DB: move kind + finish {winner=đối thủ}
+    end

@@ -1,0 +1,11 @@
+Pack: UI Pack
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/ui-pack
+Download date: 2026-12-09
+
+Pack: Game Icons (lock icon)
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/game-icons
+Download date: 2026-12-09

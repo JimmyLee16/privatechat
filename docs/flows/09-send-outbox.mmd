@@ -1,0 +1,20 @@
+flowchart TD
+    SEND[sendMessage text/file/game] --> ENC["encryptMessage(senderKey, payload)<br/>AES-GCM, iv 12B"]
+    ENC --> OPT[optimistic message → UI ngay]
+    OPT --> OB["enqueue outbox Dexie<br/>{conv, ciphertext, iv, kind, dedupe}"]
+    OB --> FLUSH{flushOutbox<br/>online?}
+    FLUSH -->|insert messages OK| DONE[xoá outbox + status sent<br/>+ POST /api/messages/notify fire-forget]
+    FLUSH -->|network fail| RETRY["backoff exp, ≤8 lần<br/>pump: online/visibility/interval/BGSync"]
+    FLUSH -->|RLS/FK/quiet-hour 42501/23503| PARK["parked — chờ resend tay<br/>(quiet hours: server chặn là authoritative)"]
+    OPT --> TICK["status: sending → sent → delivered → read<br/>(receipts realtime)"]
+
+    classDef c0 fill:#a5d8ff,stroke:#4a9eed,color:#1a1a2e,stroke-width:2px
+    classDef c1 fill:#d0bfff,stroke:#8b5cf6,color:#1a1a2e,stroke-width:2px
+    classDef c2 fill:#c3fae8,stroke:#0ca678,color:#1a1a2e,stroke-width:2px
+    classDef c3 fill:#ffd8a8,stroke:#e8590c,color:#1a1a2e,stroke-width:2px
+    classDef c4 fill:#eebefa,stroke:#be4bdb,color:#1a1a2e,stroke-width:2px
+    classDef c5 fill:#99e9f2,stroke:#1098ad,color:#1a1a2e,stroke-width:2px
+    classDef ok fill:#b2f2bb,stroke:#2f9e44,color:#1a1a2e,stroke-width:2px
+    classDef err fill:#ffc9c9,stroke:#e03131,color:#1a1a2e,stroke-width:2px
+    classDef dec fill:#fff3bf,stroke:#f08c00,color:#1a1a2e,stroke-width:2px
+    class SEND c0

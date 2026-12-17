@@ -1,0 +1,299 @@
+/* Icon font cho design-ref screens (components/screens) — Phase 2 cân nhắc đổi lucide */
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=block");
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- Design tokens — PrivateChat Family Edition (generalplan §2.1) ---- */
+:root {
+  --background: #fbfafe;
+  --foreground: #1e293b; /* slate-800 */
+  --surface: #ffffff;
+  --surface-2: #f4f2fa;
+  --border: rgba(30, 27, 41, 0.08);
+  --accent: #0ea5e9;
+  --accent-soft: #7dd3fc;
+  --accent-ink: #001e2b;
+  /* Cỡ chữ toàn app (lib/utils/font.ts — useFontScale): 0.9 / 1 / 1.15 / 1.3 */
+  --font-scale: 1;
+}
+
+.dark {
+  --background: #14121c;
+  --foreground: #f1f5f9; /* slate-100 */
+  --surface: #1e1b29;
+  --surface-2: #272336;
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #7dd3fc;
+  --accent-soft: #38bdf8;
+  --accent-ink: #001e2b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --radius-bubble: 1.375rem; /* 22px */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-ambient: ambient 6s ease-in-out infinite;
+  --animate-pop: pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-heart: heart 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  --animate-sheet-up: sheet-up 0.3s cubic-bezier(0.34, 1.3, 0.64, 1);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-toast-in: toast-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-caret: caret-blink 1.1s step-end infinite;
+}
+
+/* Multi-hue conv themes — mỗi conv 1 pastel hue (conversations.theme_color) */
+@theme {
+  --color-conv-sky: #7dd3fc;
+  --color-conv-blue: #93c5fd;
+  --color-conv-pink: #f9a8d4;
+  --color-conv-mint: #6ee7b7;
+  --color-conv-lavender: #c4b5fd;
+  --color-conv-peach: #fdba74;
+  --color-conv-coral: #fda4af;
+  --color-conv-lilac: #d8b4fe;
+  --color-conv-sunshine: #fde047;
+  --color-conv-rose: #fb7185;
+}
+
+@keyframes ambient {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.04); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Double-tap ❤️ burst — nổi lên rồi tan */
+@keyframes heart {
+  0% { opacity: 0; transform: scale(0.3) translateY(4px); }
+  18% { opacity: 1; transform: scale(1.35) translateY(0); }
+  45% { transform: scale(1) translateY(-6px); }
+  100% { opacity: 0; transform: scale(0.9) translateY(-56px); }
+}
+
+/* Typing dots nhảy lần lượt */
+@keyframes typing-bounce {
+  0%, 55%, 100% { transform: translateY(0); opacity: 0.45; }
+  25% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Caret nhấp nháy trong ô nhập mã gia đình */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---- Conversation theme presets (conversations.theme_color) ----
+   Đặt data-conv-theme="sky|blue|...|rose" trên container chat / conv row.
+   --conv-a→--conv-b: gradient bubble của mình (kiểu Messenger)
+   --conv-ink: màu chữ trên bubble gradient
+   --conv-accent: ticks, unread badge, subtitle — tune riêng light/dark */
+[data-conv-theme="sky"]      { --conv-a: #38bdf8; --conv-b: #2563eb; --conv-ink: #ffffff; --conv-accent: #0284c7; }
+[data-conv-theme="blue"]     { --conv-a: #60a5fa; --conv-b: #4f46e5; --conv-ink: #ffffff; --conv-accent: #4f6df5; }
+[data-conv-theme="pink"]     { --conv-a: #f472b6; --conv-b: #db2777; --conv-ink: #ffffff; --conv-accent: #db2777; }
+[data-conv-theme="mint"]     { --conv-a: #34d399; --conv-b: #0d9488; --conv-ink: #ffffff; --conv-accent: #0d9488; }
+[data-conv-theme="lavender"] { --conv-a: #a78bfa; --conv-b: #7c3aed; --conv-ink: #ffffff; --conv-accent: #7c3aed; }
+[data-conv-theme="peach"]    { --conv-a: #fb923c; --conv-b: #ea580c; --conv-ink: #ffffff; --conv-accent: #ea580c; }
+[data-conv-theme="coral"]    { --conv-a: #ff8a70; --conv-b: #e64a3c; --conv-ink: #ffffff; --conv-accent: #e64a3c; }
+[data-conv-theme="lilac"]    { --conv-a: #c084fc; --conv-b: #9333ea; --conv-ink: #ffffff; --conv-accent: #9333ea; }
+[data-conv-theme="sunshine"] { --conv-a: #facc15; --conv-b: #f59e0b; --conv-ink: #451a03; --conv-accent: #b45309; }
+[data-conv-theme="rose"]     { --conv-a: #fb7185; --conv-b: #be123c; --conv-ink: #ffffff; --conv-accent: #e11d48; }
+
+.dark [data-conv-theme="sky"]      { --conv-accent: #7dd3fc; }
+.dark [data-conv-theme="blue"]     { --conv-accent: #93c5fd; }
+.dark [data-conv-theme="pink"]     { --conv-accent: #f9a8d4; }
+.dark [data-conv-theme="mint"]     { --conv-accent: #6ee7b7; }
+.dark [data-conv-theme="lavender"] { --conv-accent: #c4b5fd; }
+.dark [data-conv-theme="peach"]    { --conv-accent: #fdba74; }
+.dark [data-conv-theme="coral"]    { --conv-accent: #fda4af; }
+.dark [data-conv-theme="lilac"]    { --conv-accent: #d8b4fe; }
+.dark [data-conv-theme="sunshine"] { --conv-accent: #fde047; }
+.dark [data-conv-theme="rose"]     { --conv-accent: #fb7185; }
+
+/* Own bubble gradient — dùng trong ChatBubble */
+.conv-own {
+  background: linear-gradient(135deg, var(--conv-a, #38bdf8) 0%, var(--conv-b, #2563eb) 100%);
+  color: var(--conv-ink, #fff);
+}
+.conv-accent { color: var(--conv-accent, var(--accent)); }
+.conv-accent-bg { background: var(--conv-accent, var(--accent)); }
+
+/* Typing indicator dots */
+.typing-dot { animation: typing-bounce 1.15s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+html {
+  height: 100%;
+  color-scheme: light;
+  /* Cỡ chữ nền nhân theo --font-scale (settings → Giao diện → Cỡ chữ) */
+  font-size: calc(100% * var(--font-scale));
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Safe-area helpers (iOS notch / home indicator) */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Material Symbols (chỉ còn components/screens ref dùng — production dùng ui/Icon) */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-variation-settings: "FILL" 0, "wght" 350, "GRAD" 0, "opsz" 24;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  user-select: none;
+}
+
+/* Ẩn scrollbar trên mobile chrome nhưng giữ scroll */
+.scrollbar-hide,
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Games — tokens + motion (Wave 0 FREEZE — docs/games-polish-plan.md §3.1)
+   Token theo pattern chính: :root/.dark biến thô + @theme inline map sang
+   utilities (bg-game-board, text-game-p1, ring-game-win…). Keyframes pc-*
+   dùng chung cho board DOM (Wave 2) + fx Confetti. FILE FROZEN SAU W0 —
+   stream khác cần keyframe mới → TODO(W0), integrator gắn. */
+:root {
+  --game-board: #ece9f5;
+  --game-p1: #0284c7;
+  --game-p2: #e11d48;
+  --game-win: #d97706;
+}
+
+.dark {
+  --game-board: #232030;
+  --game-p1: #7dd3fc;
+  --game-p2: #fb7185;
+  --game-win: #fbbf24;
+}
+
+@theme inline {
+  --color-game-board: var(--game-board);
+  --color-game-p1: var(--game-p1);
+  --color-game-p2: var(--game-p2);
+  --color-game-win: var(--game-win);
+}
+
+/* Quân rơi (Connect4…) — translateY theo % chiều cao phần tử + bounce nhẹ */
+@keyframes pc-drop-piece {
+  0% { transform: translateY(var(--pc-drop-from, -420%)); opacity: 0.35; }
+  65% { transform: translateY(0); }
+  82% { transform: translateY(7%); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.pc-anim-drop { animation: pc-drop-piece 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Pop — tile merge 2048, quân đặt xuống */
+@keyframes pc-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.pc-anim-pop { animation: pc-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Shake — báo sai / trúng đòn */
+@keyframes pc-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.pc-anim-shake { animation: pc-shake 0.4s ease-in-out; }
+
+/* Glow pulse — ô thắng / highlight (dùng box-shadow cho cả canvas-overlay) */
+@keyframes pc-glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 18px 2px var(--game-win); }
+}
+.pc-anim-glow { animation: pc-glow 1.6s ease-in-out infinite; }
+
+/* Lật thẻ 3D thật (Memory, RPS reveal) — CSS thắng canvas ở hiệu ứng này */
+.pc-3d { perspective: 600px; }
+.pc-3d-card {
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pc-3d-face { backface-visibility: hidden; }
+.pc-3d-back { transform: rotateY(180deg); }
+.pc-3d-flip { transform: rotateY(180deg); }
+
+/* Confetti — dùng bởi components/games/fx (duration/delay inline per mảnh) */
+@keyframes pc-confetti-fall {
+  0% { transform: translate3d(0, -4vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--pc-sway, 3vw), 106vh, 0) rotate(560deg); opacity: 0.9; }
+}
+.pc-confetti {
+  animation: pc-confetti-fall 2s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+
+/* Tiết kiệm pin + a11y: tắt motion khi user yêu cầu giảm */
+@media (prefers-reduced-motion: reduce) {
+  .pc-anim-drop,
+  .pc-anim-pop,
+  .pc-anim-shake,
+  .pc-anim-glow {
+    animation: none !important;
+  }
+  .pc-3d-card {
+    transition: none !important;
+  }
+}

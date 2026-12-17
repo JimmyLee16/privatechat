@@ -1,0 +1,24 @@
+%%{init: {'theme':'base','themeVariables':{
+'actorBkg':'#a5d8ff','actorBorder':'#4a9eed','actorTextColor':'#0b1526','actorLineColor':'#8b5cf6',
+'signalColor':'#4a9eed','signalTextColor':'#1a1a2e','noteBkg':'#fff3bf','noteBorder':'#f08c00',
+'noteTextColor':'#331a00','activationBkg':'#c3fae8','activationBorder':'#0ca678',
+'loopTextColor':'#8b5cf6','labelTextColor':'#1a1a2e','sequenceNumberColor':'#fff'}}}%%
+sequenceDiagram
+    participant A as Caller (use-call.startCall)
+    participant DB as Supabase
+    participant CH as callsig:{id}
+    participant B as Callee (IncomingCall)
+    participant P as PeerConnection P2P
+
+    A->>A: check calls_enabled (callee+self), conv 1:1,<br/>CallSignalSigner(identity↔peer)
+    A->>DB: insert call_logs (ringing) + conv_id
+    A->>A: rtc.initLocal (mic/cam)
+    A->>CH: offer + HMAC (retry ×N)
+    A->>B: ping 'incoming' + POST /api/messages/notify {type:call}
+    B->>DB: thấy call_logs INSERT / user broadcast
+    B->>B: verify MAC + cross-check ringing row (anti-spoof)
+    B->>CH: answer + HMAC (accept) / decline
+    A->>P: setRemote → ICE exchange (HMAC mỗi candidate)
+    P-->>P: DTLS-SRTP media P2P — server KHÔNG thấy nội dung
+    Note over A,B: disconnected/failed → ICE restart + watchdog
+    A->>DB: finalize — update call_logs status+duration, stop timers/streams/channel

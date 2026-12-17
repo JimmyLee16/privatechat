@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Đăng nhập - PrivateChat</title>
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {},
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {},
+          fontFamily: {
+            headline: ["Inter", "sans-serif"],
+            display: ["Inter", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Inter", "sans-serif"]
+          },
+          fontSize: {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1;
+    }
+    /* Hide native password reveal on Edge/IE */
+    input::-ms-reveal,
+    input::-ms-clear {
+      display: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-body antialiased min-h-screen flex items-center justify-center p-0 sm:p-4 selection:bg-blue-600/30 selection:text-blue-200">
+<!-- Mobile Simulator Container (390px canonical iPhone/Mobile frame) -->
+<div class="relative w-full max-w-[390px] h-[844px] max-h-screen bg-zinc-950 overflow-hidden shadow-2xl flex flex-col justify-between border-x border-zinc-900/60 sm:rounded-[44px] sm:border">
+<!-- Atmospheric Ambient Glows -->
+<div class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-80 bg-gradient-to-tr from-sky-400/20 via-purple-500/15 to-pink-400/10 rounded-full blur-3xl"></div>
+<div class="pointer-events-none absolute -bottom-20 right-0 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl"></div>
+<!-- 1. Top Section: Status Bar & Shared Components TopAppBar (Login Variant) -->
+<div class="relative z-10 w-full pt-2">
+<!-- iOS Status Bar -->
+<div class="flex items-center justify-between px-7 pt-2 pb-1 text-zinc-300 select-none text-[14px] font-medium tracking-tight">
+<span>09:41</span>
+<div class="flex items-center gap-1.5 text-zinc-200">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[19px]">battery_full</span>
+</div>
+</div>
+<!-- Shared Component: TopAppBar -->
+<header class="flex justify-between items-center w-full px-4 py-2 max-w-md mx-auto bg-transparent border-none"><button aria-label="Bảo mật gia đình" class="p-2 text-zinc-400 hover:text-sky-300 transition-colors active:opacity-80" type="button"><span class="material-symbols-outlined text-xl">family_restroom</span></button><div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E1B29]/90 border border-[#2a2638] shadow-sm backdrop-blur-md"><span class="material-symbols-outlined text-sky-400 text-xs fill" style="font-variation-settings: 'FILL' 1;">lock</span><span class="text-[11px] font-semibold text-zinc-300 font-label">Không gian gia đình riêng tư</span></div><button aria-label="Xác thực an toàn" class="p-2 text-sky-400 hover:text-sky-300 transition-colors active:opacity-80" type="button"><span class="material-symbols-outlined text-xl">verified_user</span></button></header>
+</div>
+<!-- 2. Main Scrollable/Center Content: Brand & Form -->
+<main class="relative z-10 flex-1 px-5 flex flex-col justify-center overflow-y-auto no-scrollbar py-2">
+<!-- Brand Logo & Identity Header -->
+<div class="text-center mb-6"><div class="relative mx-auto w-20 h-20 rounded-[28px] bg-gradient-to-tr from-sky-400 via-sky-300 to-purple-400 p-[2px] shadow-xl shadow-sky-500/20 mb-3.5 group flex items-center justify-center"><div class="w-full h-full rounded-[26px] bg-[#14121C] flex items-center justify-center relative overflow-hidden"><div class="absolute inset-0 bg-gradient-to-tr from-sky-500/20 via-purple-500/10 to-transparent"></div><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-sky-400 text-4xl">sentiment_satisfied</span><span class="material-symbols-outlined text-purple-300 text-sm absolute -top-1 -right-2 fill" style="font-variation-settings: 'FILL' 1;">lock</span></div></div><span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#14121C] shadow-sm"></span></div><h1 class="text-2xl font-black text-white tracking-tight mb-1" style="font-family: 'Nunito', sans-serif;">PrivateChat <span class="text-xs font-bold text-sky-300 bg-sky-500/20 px-2 py-0.5 rounded-full align-middle ml-1 border border-sky-400/30">Family</span></h1><p class="text-xs text-zinc-400 max-w-[270px] mx-auto leading-relaxed" style="font-family: 'Nunito', sans-serif;">Bảo mật tuyệt đối &amp; ấm áp cho mọi cuộc trò chuyện gia đình</p></div>
+<!-- Login Glassmorphic Container Card -->
+<div class="bg-[#1E1B29]/90 border border-[#2a2638] rounded-3xl p-5 shadow-2xl backdrop-blur-xl relative"><form class="space-y-4" onsubmit="event.preventDefault();"><div class="space-y-1.5 text-left"><label class="block text-xs font-bold text-zinc-300 pl-2" for="identifier" style="font-family: 'Nunito', sans-serif;">Email hoặc ID thành viên</label><div class="group relative flex items-center bg-[#14121C]/80 border border-[#2a2638] focus-within:border-sky-400 rounded-full px-4 py-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-sky-400/20"><span class="material-symbols-outlined text-zinc-400 text-lg mr-2.5 transition-colors group-focus-within:text-sky-400">alternate_email</span><input autocomplete="email" class="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none border-none p-0 font-body" id="identifier" placeholder="me@family.chat" required="" style="font-family: 'Nunito', sans-serif;" type="email"/></div></div><div class="space-y-1.5 text-left"><div class="flex items-center justify-between px-2"><label class="text-xs font-bold text-zinc-300" for="password" style="font-family: 'Nunito', sans-serif;">Mật khẩu</label><a class="text-xs text-sky-400 hover:text-sky-300 transition-colors font-bold" href="#" style="font-family: 'Nunito', sans-serif;">Quên mật khẩu?</a></div><div class="group relative flex items-center bg-[#14121C]/80 border border-[#2a2638] focus-within:border-sky-400 rounded-full px-4 py-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-sky-400/20"><span class="material-symbols-outlined text-zinc-400 text-lg mr-2.5 transition-colors group-focus-within:text-sky-400">lock</span><input autocomplete="current-password" class="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none border-none p-0 font-body tracking-wider" id="password" placeholder="••••••••••••" required="" type="password"/><button aria-label="Hiện mật khẩu" class="text-zinc-500 hover:text-zinc-300 focus:outline-none transition-colors p-1" id="togglePassword" type="button"><span class="material-symbols-outlined text-lg" id="eyeIcon">visibility</span></button></div></div><button class="w-full bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 active:scale-[0.98] text-[#003547] text-sm font-extrabold py-3.5 rounded-full shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition-all duration-150 mt-2" style="font-family: 'Nunito', sans-serif;" type="submit"><span>Đăng nhập</span><span class="material-symbols-outlined text-lg font-bold">arrow_forward</span></button><div class="relative py-1 flex items-center justify-center"><div class="w-full border-t border-[#2a2638]"></div><span class="absolute px-3 bg-[#1E1B29] text-[11px] text-zinc-400 uppercase tracking-wider font-bold" style="font-family: 'Nunito', sans-serif;">hoặc</span></div><button class="w-full bg-[#14121C]/80 hover:bg-[#14121C] active:scale-[0.98] border border-[#2a2638] text-zinc-200 text-xs font-bold py-3 rounded-full flex items-center justify-center gap-2 transition-all duration-150 shadow-sm" id="biometricBtn" style="font-family: 'Nunito', sans-serif;" type="button"><span class="material-symbols-outlined text-sky-400 text-base">fingerprint</span><span>Đăng nhập bằng Sinh trắc học</span></button></form></div>
+<!-- Sign-up Redirect Prompt -->
+<div class="text-center mt-5 text-xs text-zinc-400"><span style="font-family: 'Nunito', sans-serif;">Chưa có tài khoản gia đình?</span><a class="text-sky-400 hover:text-sky-300 font-extrabold ml-1 inline-flex items-center gap-0.5 hover:underline" href="#" style="font-family: 'Nunito', sans-serif;">Tạo tài khoản mới ✨</a></div>
+</main>
+<!-- 3. Bottom Security Assurance & iOS Home Indicator Bar -->
+<footer class="relative z-10 w-full pb-2 pt-2 px-6 flex flex-col items-center select-none">
+<!-- Security Badge -->
+<div class="flex items-center gap-1.5 text-zinc-500 text-[11px] mb-3"><span class="material-symbols-outlined text-purple-400 text-sm">lock_person</span><span class="font-medium text-zinc-400" style="font-family: 'Nunito', sans-serif;">Tin nhắn của gia đình bạn luôn riêng tư 🔒</span></div>
+<!-- iOS Home Bar / Pill Indicator -->
+<div class="w-32 h-1 bg-zinc-800 rounded-full mx-auto mb-1"></div>
+</footer>
+</div>
+<!-- Interactive script for Password Toggle & Biometric feedback -->
+<script>
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const biometricBtn = document.getElementById('biometricBtn');
+
+    // Password visibility toggle
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      eyeIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+
+    // Subtle tactile response for Biometric mock
+    biometricBtn.addEventListener('click', () => {
+      biometricBtn.classList.add('border-blue-500/80', 'text-blue-300');
+      const icon = biometricBtn.querySelector('.material-symbols-outlined');
+      icon.textContent = 'sensors';
+      
+      setTimeout(() => {
+        biometricBtn.classList.remove('border-blue-500/80', 'text-blue-300');
+        icon.textContent = 'fingerprint';
+      }, 1200);
+    });
+  </script>
+</body></html>

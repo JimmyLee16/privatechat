@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng ký cho bé - Mã gia đình | PrivateChat Family</title>
+<!-- Google Fonts: Nunito & Nunito Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;family=Nunito+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config verbatim matching Design Tokens -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#7dd3fc",
+            "surface-variant": "#36333e",
+            "on-background": "#e6e0ef",
+            "error-container": "#93000a",
+            "tertiary-container": "#febc60",
+            "on-primary": "#003547",
+            "on-error-container": "#ffdad6",
+            "surface-container-low": "#1c1a24",
+            "on-primary-fixed": "#001e2b",
+            "on-secondary-container": "#9ebdce",
+            "on-tertiary-container": "#754b00",
+            "secondary-fixed-dim": "#accbdd",
+            "outline-variant": "#3f484e",
+            "on-secondary-fixed": "#001e2b",
+            "surface-container": "#201e29",
+            "primary": "#c5eaff",
+            "outline": "#899298",
+            "on-surface": "#e6e0ef",
+            "surface-container-high": "#2b2833",
+            "on-tertiary": "#452b00",
+            "surface-container-highest": "#36333e",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#fcba5e",
+            "on-surface-variant": "#bec8ce",
+            "on-error": "#690005",
+            "surface-container-lowest": "#0f0d17",
+            "on-primary-container": "#005b78",
+            "tertiary-fixed": "#ffddb5",
+            "primary-fixed": "#c0e8ff",
+            "on-secondary": "#143442",
+            "on-primary-fixed-variant": "#004d66",
+            "inverse-surface": "#e6e0ef",
+            "inverse-primary": "#006686",
+            "inverse-on-surface": "#312f3a",
+            "secondary": "#accbdd",
+            "tertiary": "#ffdfba",
+            "on-tertiary-fixed-variant": "#633f00",
+            "primary-fixed-dim": "#7bd1fa",
+            "surface-bright": "#3a3843",
+            "surface-tint": "#7bd1fa",
+            "surface": "#14121c",
+            "secondary-fixed": "#c8e7f9",
+            "secondary-container": "#2f4d5c",
+            "surface-dim": "#14121c",
+            "on-tertiary-fixed": "#2a1800",
+            "background": "#14121c",
+            "on-secondary-fixed-variant": "#2d4a59"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-md": ["Nunito", "Nunito Sans", "sans-serif"],
+            "headline-md": ["Nunito", "Nunito Sans", "sans-serif"],
+            "label-sm": ["Nunito", "Nunito Sans", "sans-serif"],
+            "body-md": ["Nunito", "Nunito Sans", "sans-serif"],
+            "headline-lg": ["Nunito", "Nunito Sans", "sans-serif"],
+            "body-lg": ["Nunito", "Nunito Sans", "sans-serif"]
+          },
+          "fontSize": {
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .animate-caret {
+      animation: blink 1s ease-in-out infinite;
+    }
+
+    @keyframes gentle-pulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(125, 211, 252, 0.35)); }
+      50% { transform: scale(1.03); filter: drop-shadow(0 0 24px rgba(254, 188, 96, 0.45)); }
+    }
+    .pulse-glow {
+      animation: gentle-pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes float-sparkle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(8deg); }
+    }
+    .sparkle-anim {
+      animation: float-sparkle 3s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden font-body-md">
+<!-- Ambient Pastel Glow Background Decorations -->
+<div aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary-container/15 rounded-full blur-[110px]"></div>
+<div class="absolute top-1/3 -right-20 w-80 h-80 bg-tertiary-container/10 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-10 -left-20 w-72 h-72 bg-secondary/10 rounded-full blur-[90px]"></div>
+</div>
+<!-- Primary Wrapper (Safe Area & Max Width for Mobile App Experience) -->
+<div class="relative z-10 w-full max-w-md mx-auto flex flex-col min-h-screen px-4 pb-6 pt-2">
+<!-- Top App Bar Shared Anchor Component Mapping -->
+<header class="flex justify-between items-center w-full px-4 h-14 max-w-md mx-auto bg-transparent text-zinc-100 dark:text-zinc-100 font-headline font-medium text-base docked full-width top-0 flat no shadows">
+<!-- Leading Back Action (Soft Squircle) -->
+<button aria-label="Quay lại" class="w-10 h-10 rounded-2xl bg-surface-container hover:bg-surface-container-high active:scale-95 transition-all duration-150 flex items-center justify-center text-on-surface shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container/40" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<!-- Center Step Indicator Pill (Exact Content from Anchor) -->
+<div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container/90 border border-outline-variant/30 backdrop-blur-md shadow-inner">
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-headline font-semibold text-zinc-100 dark:text-zinc-100 text-label-md tracking-wide">Bước 3/3</span>
+</div>
+<!-- Trailing Auxiliary Security Icon (Exact Literal Icon name "lock") -->
+<div class="w-10 h-10 rounded-2xl bg-surface-container/60 border border-white/5 flex items-center justify-center text-primary-fixed-dim" title="Bảo mật cấp gia đình">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</header>
+<!-- Main Content Canvas (Linear & Task Focused flow) -->
+<main class="flex-1 flex flex-col items-center justify-start text-center mt-2 space-y-4">
+<!-- Kid-Friendly Warm Central Hero Icon / Badge -->
+<div class="relative flex flex-col items-center justify-center pt-2">
+<!-- Floating Ambient Aura -->
+<div class="relative group">
+<div class="pulse-glow w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-[#7dd3fc]/30 via-[#a78bfa]/25 to-[#febc60]/30 p-[2px] shadow-2xl flex items-center justify-center backdrop-blur-sm">
+<div class="w-full h-full rounded-[22px] bg-surface-container-high/90 flex items-center justify-center border border-white/10 relative overflow-hidden">
+<!-- Internal Subtle Glow Shine -->
+<div class="absolute inset-0 bg-gradient-to-b from-white/15 to-transparent pointer-events-none"></div>
+<!-- Cute Family Avatar Symbol -->
+<span class="text-4xl sm:text-5xl select-none filter drop-shadow-md transform group-hover:scale-110 transition-transform duration-300">
+                👨‍👩‍👧
+              </span>
+</div>
+</div>
+<!-- Micro Sparkle Badges (Decorative & Fun) -->
+<div class="sparkle-anim absolute -top-2 -right-2 w-7 h-7 rounded-full bg-surface-container-highest border border-tertiary-container/40 flex items-center justify-center shadow-lg">
+<span class="text-xs">✨</span>
+</div>
+<div class="sparkle-anim absolute -bottom-1 -left-2 w-6 h-6 rounded-full bg-surface-container-highest border border-primary-container/40 flex items-center justify-center shadow-lg" style="animation-delay: 1.5s;">
+<span class="text-[10px]">⭐</span>
+</div>
+</div>
+<!-- Cute Relationship Chip Pill -->
+<div class="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 text-primary font-label-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span>✨ Kết nối yêu thương</span>
+</div>
+</div>
+<!-- Typography Section: Title & Kid-Oriented Guidance -->
+<div class="space-y-1.5 px-2">
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+          Nhập mã gia đình 👨‍👩‍👧
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xs mx-auto leading-relaxed">
+          Ba mẹ cho con 6 số này nhé — hỏi ba mẹ nếu con chưa có!
+        </p>
+</div>
+<!-- 6-Digit Code Input Box with Animated Cursor & Visual Highlights -->
+<section aria-label="Nhập 6 chữ số mã gia đình" class="w-full pt-1 pb-1">
+<div class="grid grid-cols-6 gap-2 sm:gap-2.5 max-w-sm mx-auto justify-center">
+<!-- Slot 1: Entered '8' -->
+<div class="aspect-square flex items-center justify-center rounded-2xl bg-surface-container border-2 border-primary-container/40 text-primary-container font-headline-lg text-2xl font-extrabold shadow-md transform transition-all duration-200">
+            8
+          </div>
+<!-- Slot 2: Entered '4' -->
+<div class="aspect-square flex items-center justify-center rounded-2xl bg-surface-container border-2 border-primary-container/40 text-primary-container font-headline-lg text-2xl font-extrabold shadow-md transform transition-all duration-200">
+            4
+          </div>
+<!-- Slot 3: Entered '2' -->
+<div class="aspect-square flex items-center justify-center rounded-2xl bg-surface-container border-2 border-primary-container/40 text-primary-container font-headline-lg text-2xl font-extrabold shadow-md transform transition-all duration-200">
+            2
+          </div>
+<!-- Slot 4: Active Current Slot with Pulsing Caret -->
+<div class="aspect-square flex items-center justify-center rounded-2xl bg-primary-container/10 border-2 border-primary-container shadow-[0_0_16px_rgba(125,211,252,0.35)] relative transform scale-105 transition-all duration-200">
+<span class="w-0.5 h-6 bg-primary-container rounded-full animate-caret"></span>
+</div>
+<!-- Slot 5: Empty Slot -->
+<div class="aspect-square flex items-center justify-center rounded-2xl bg-surface-container/60 border border-outline-variant/30 text-outline font-headline-md text-xl">
+            _
+          </div>
+<!-- Slot 6: Empty Slot -->
+<div class="aspect-square flex items-center justify-center rounded-2xl bg-surface-container/60 border border-outline-variant/30 text-outline font-headline-md text-xl">
+            _
+          </div>
+</div>
+</section>
+<!-- Reassurance / Trust Card Pill -->
+<div class="w-full max-w-sm px-4 py-2.5 rounded-2xl bg-surface-container/80 border border-white/5 shadow-sm backdrop-blur-md flex items-center justify-center gap-2 text-center">
+<span class="text-sm">🔗</span>
+<p class="font-body-md text-label-sm text-on-surface-variant font-medium leading-snug">
+          Mã gia đình kết nối con với ba mẹ — tin nhắn con vẫn riêng tư <span class="text-xs">🔒</span>
+</p>
+</div>
+<!-- Kid-Friendly Touch-Optimized Virtual Number Pad -->
+<section aria-label="Bàn phím số tương tác" class="w-full max-w-xs mx-auto pt-1">
+<div class="grid grid-cols-3 gap-2.5">
+<!-- Row 1 -->
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            1
+          </button>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            2
+          </button>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            3
+          </button>
+<!-- Row 2 -->
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            4
+          </button>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            5
+          </button>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            6
+          </button>
+<!-- Row 3 -->
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            7
+          </button>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            8
+          </button>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            9
+          </button>
+<!-- Row 4 -->
+<div class="h-12 flex items-center justify-center text-outline-variant font-label-md">
+            ✨
+          </div>
+<button class="h-12 rounded-2xl bg-surface-container hover:bg-surface-container-high active:bg-surface-container-highest active:scale-95 text-on-surface font-headline-md text-xl font-bold transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+            0
+          </button>
+<button aria-label="Xóa số trước" class="h-12 rounded-2xl bg-surface-container-low hover:bg-surface-container active:scale-95 text-on-surface-variant hover:text-error transition-all duration-150 flex items-center justify-center shadow-sm border border-white/[0.04]" type="button">
+<span class="material-symbols-outlined text-[22px]">backspace</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Bottom Actions & Assurance Area -->
+<footer class="mt-4 flex flex-col items-center space-y-3 pt-2">
+<!-- Main Continuation Pill Button -->
+<button class="w-full max-w-sm h-14 rounded-full bg-gradient-to-r from-primary-container via-sky-400 to-primary text-on-primary font-headline-md font-bold text-base flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(125,211,252,0.3)] hover:brightness-105 active:scale-98 transition-all duration-200" type="button">
+<span>Tiếp tục</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+<!-- Alternate Switch Link for Parents -->
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary-container transition-colors py-1 inline-block" href="#">
+        Con là ba mẹ? <span class="text-primary-container font-semibold underline decoration-primary-container/40 underline-offset-4">Đăng ký tài khoản phụ huynh</span>
+</a>
+<!-- Warm Kid Safety Footnote -->
+<div class="inline-flex items-center gap-1.5 text-label-sm text-outline pt-0.5">
+<span>Bảo vệ quyền riêng tư &amp; an toàn cho con</span>
+<span class="text-xs">🛡️</span>
+</div>
+</footer>
+</div>
+</body></html>

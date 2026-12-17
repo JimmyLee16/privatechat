@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html class="dark h-full" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>Mở khoá PrivateChat</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {},
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {},
+          fontFamily: {
+            headline: ["Inter", "sans-serif"],
+            display: ["Inter", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Inter", "sans-serif"]
+          },
+          fontSize: {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.04); }
+    }
+    .animate-ambient {
+      animation: pulse-subtle 6s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-body antialiased h-full w-full overflow-hidden select-none flex flex-col justify-between" style="font-family: 'Nunito', sans-serif; background-color: #14121c;">
+<!-- Mobile Shell Wrapper -->
+<div class="relative flex flex-col justify-between h-full w-full max-w-md mx-auto px-6 py-3">
+<!-- Top Status & Encrypted Header Anchor -->
+<header class="w-full pt-2">
+<!-- Status bar mockup -->
+<div class="flex justify-between items-center text-xs text-zinc-400 font-medium px-2 mb-2">
+<span class="tracking-tight text-zinc-300 font-medium" id="clock-display">09:41</span>
+<div class="flex items-center gap-1.5 text-zinc-300">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[17px] text-zinc-200" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- Shared Component: TopAppBar (docked small_center_aligned) -->
+<div class="flex justify-center items-center w-full px-4 pt-4 max-w-md mx-auto bg-transparent dark:bg-transparent"><div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#201e29]/80 border border-[#36333e] backdrop-blur-md shadow-sm transition-all duration-150"><span class="material-symbols-outlined text-[15px] text-[#7dd3fc]" style="font-variation-settings: 'FILL' 1;">lock</span><span class="text-xs font-bold text-[#c5eaff] tracking-normal">Tin nhắn được mã hoá đầu-cuối</span></div></div>
+</header>
+<!-- Center Section: Unlock Visual & Primary Call-to-action -->
+<main class="flex flex-col items-center justify-center flex-1 my-auto w-full text-center relative z-10 px-2"><!-- Soft Ambient Pastel Glow -->
+<div class="absolute -top-10 w-72 h-72 bg-gradient-to-tr from-[#7dd3fc]/20 via-[#febc60]/15 to-transparent rounded-full blur-3xl pointer-events-none animate-ambient"></div>
+<!-- Cute Squircle Badge with Glowing Pastel Ring -->
+<div class="relative mb-7 group cursor-pointer" onclick="triggerUnlockAnimation()">
+<div class="absolute -inset-3 bg-gradient-to-tr from-[#7dd3fc]/30 to-[#febc60]/25 rounded-[36px] blur-xl opacity-60 group-hover:opacity-90 transition-opacity duration-500"></div>
+<div class="relative w-32 h-32 rounded-[32px] bg-gradient-to-b from-[#2b2833] to-[#201e29] border border-[#3f484e]/60 shadow-2xl flex items-center justify-center backdrop-blur-xl transition-all duration-300 transform group-hover:scale-105 active:scale-95">
+<div class="w-24 h-24 rounded-[26px] bg-gradient-to-tr from-[#0284c7] via-[#38bdf8] to-[#7dd3fc] flex items-center justify-center shadow-lg shadow-[#0284c7]/40 ring-4 ring-[#7dd3fc]/20">
+<span class="material-symbols-outlined text-5xl text-white transition-transform duration-300 group-hover:scale-110 drop-shadow-sm" data-icon="lock" id="lock-icon" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</div>
+</div>
+<!-- Friendly Personalized Greeting -->
+<div class="space-y-2 mb-8 max-w-xs px-2">
+<h1 class="text-3xl font-extrabold text-[#e6e0ef] tracking-normal flex items-center justify-center gap-2">
+<span>Chào, Nam</span>
+<span class="inline-block hover:rotate-12 transition-transform duration-200 select-none">👋</span>
+</h1>
+<p class="text-[15px] font-medium text-[#bec8ce] leading-relaxed">
+    Nhấn để xác thực sinh trắc học và truy cập tin nhắn của bạn
+  </p>
+</div>
+<!-- Action Cluster -->
+<div class="w-full space-y-4 max-w-xs px-2">
+<!-- Primary Friendly Pill Unlock Button -->
+<button class="w-full bg-gradient-to-r from-[#38bdf8] to-[#0ea5e9] hover:from-[#7dd3fc] hover:to-[#38bdf8] active:scale-95 text-[#001e2b] font-bold text-base py-4 px-6 rounded-full shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2.5 transition-all duration-200 transform focus:outline-none focus:ring-4 focus:ring-sky-300/30" id="unlock-btn" onclick="triggerUnlockAnimation()">
+<span class="material-symbols-outlined text-2xl font-semibold" data-icon="fingerprint">fingerprint</span>
+<span class="tracking-wide">Mở khoá</span>
+</button>
+<!-- Friendly Fallback Pin Link -->
+<div>
+<button class="text-[15px] font-semibold text-[#c5eaff] hover:text-white transition-all py-2 px-5 rounded-full hover:bg-white/5 active:scale-95 focus:outline-none" type="button">
+      Dùng mật khẩu?
+    </button>
+</div>
+</div></main>
+<!-- Bottom Footer Anchor & Device Indicators -->
+<footer class="w-full pb-2 flex flex-col items-center gap-3"><!-- Encryption Protocol Badge -->
+<div class="flex items-center gap-1.5 text-[#bec8ce]/70 text-xs font-semibold tracking-normal">
+<span class="material-symbols-outlined text-[15px] text-[#7dd3fc]/80" data-icon="verified_user" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span>Bảo mật AES-256 &amp; Signal Protocol</span>
+</div>
+<!-- Friendly rounded Home Indicator -->
+<div class="w-36 h-1 bg-[#36333e] rounded-full mt-1 opacity-80"></div></footer>
+</div>
+<!-- Interactive Feedback Script -->
+<script>
+    function triggerUnlockAnimation() {
+      const lockIcon = document.getElementById('lock-icon');
+      const unlockBtn = document.getElementById('unlock-btn');
+      
+      // Visual feedback on click
+      lockIcon.textContent = 'lock_open';
+      lockIcon.classList.add('text-emerald-400');
+      lockIcon.classList.remove('text-blue-400');
+      
+      unlockBtn.classList.add('bg-zinc-800', 'text-zinc-300');
+      unlockBtn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+      unlockBtn.innerHTML = '<span class="material-symbols-outlined text-xl animate-spin" data-icon="progress_activity">progress_activity</span><span>Đang xác thực...</span>';
+
+      setTimeout(() => {
+        lockIcon.textContent = 'lock';
+        lockIcon.classList.remove('text-emerald-400');
+        lockIcon.classList.add('text-blue-400');
+        unlockBtn.classList.remove('bg-zinc-800', 'text-zinc-300');
+        unlockBtn.classList.add('bg-blue-600', 'hover:bg-blue-500');
+        unlockBtn.innerHTML = '<span class="material-symbols-outlined text-xl" data-icon="fingerprint">fingerprint</span><span>Mở khoá</span>';
+      }, 1400);
+    }
+
+    // Auto-update real current time
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const clockEl = document.getElementById('clock-display');
+      if (clockEl) {
+        clockEl.textContent = `${hours}:${minutes}`;
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+  </script>
+</body></html>

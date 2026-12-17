@@ -1,0 +1,105 @@
+flowchart TD
+    subgraph UI["UI — app/(app) pages + components"]
+        PAGES["chats · chat/[id] · new · family · games · call · settings"]
+        OVER["UnlockScreen · IncomingCall · ActiveCallPill · OverLimitGate"]
+    end
+
+    subgraph STATE["State — zustand stores + hooks"]
+        CHAT["chatStore<br/>convs · msgs plaintext RAM only · receipts"]
+        UNL["unlockStore<br/>identity keypair — memory only"]
+        FAM["familyStore<br/>members · requests · controls"]
+        PRES["presenceStore<br/>online = union scopes"]
+        CST["callStore<br/>idle→ringing→active"]
+    end
+
+    subgraph LIB["Core libs"]
+        CRY["crypto/<br/>identity · sender-key · message · file · signal-mac"]
+        DBX["db/ Dexie<br/>ciphertext cache · outbox · wrapped_keys · game_secrets"]
+        RTC["realtime/channels<br/>1 client · topic registry"]
+        PRESL["realtime/presence<br/>dm/conv/fam scopes"]
+        SIG["call/signaling<br/>HMAC-SHA256 mọi signal"]
+        WRTC["call/rtc<br/>WebRTC P2P media"]
+        GAM["games/<br/>engines · api · lobby · commit-reveal"]
+        FMH["family + monitor hooks"]
+    end
+
+    subgraph API["Next.js API routes — service-role"]
+        WA["webauthn/*<br/>register/unlock + ticket"]
+        KEYS["keys/backup · reset-*"]
+        FRT["family/*<br/>child · link · invites · contacts · recovery-code"]
+        NTF["messages/notify · push/* · notify/* · reports"]
+        ICE["call/ice<br/>TURN config"]
+    end
+
+    subgraph SB["Supabase"]
+        AUTH["Auth"]
+        PG[("Postgres + RLS<br/>profiles · conversations · messages · cmk<br/>families · members · controls · invites<br/>call_logs · game_* · key_backups · push_subs")]
+        RLT["Realtime WSS<br/>postgres_changes · broadcast · presence"]
+        ST[("Storage<br/>attachments = ciphertext blobs")]
+    end
+
+    EXT1["WebAuthn authenticator<br/>PRF output"]
+    EXT2["Web Push<br/>Google / APNs"]
+    EXT3["STUN/TURN servers"]
+    PEER["Peer device<br/>(P2P media — server không thấy)"]
+    SWX["Service Worker<br/>cache ciphertext · push handler"]
+
+    OVER --> UNL
+    PAGES --> CHAT & FAM & CST & PRES
+    UNL -->|options/verify + ticket| WA
+    UNL -->|GET/PUT blob| KEYS
+    UNL --> CRY
+    CRY -->|unwrap/publish| DBX
+    CRY -->|pubkey JWK| PG
+    CHAT -->|encrypt/decrypt| CRY
+    CHAT -->|cache ct + outbox| DBX
+    DBX -->|flush outbox insert| PG
+    RTC --> RLT
+    RLT -->|echo msgs/receipts/typing| CHAT
+    RLT -->|contact_requests| FAM
+    PRESL -->|track/sync| RLT
+    PRESL --> PRES
+    FAM --> FRT
+    FAM -->|parent reads ct + wrapped keys| PG
+    FMH --> CRY
+    CST --> SIG
+    SIG -->|"callsig:{id} HMAC signals"| RLT
+    CST --> WRTC
+    WRTC --> ICE
+    ICE --> EXT3
+    WRTC -.->|DTLS-SRTP media| PEER
+    CST -->|call_logs metadata| PG
+    GAM -->|sessions/moves plaintext| PG
+    GAM -->|"pgc:game:{id}"| RLT
+    GAM -->|invite/result/score E2E| CHAT
+    DBX -.->|secrets anti-peek| GAM
+    CHAT -->|after insert OK| NTF
+    FRT -->|push security/family_join| NTF
+    NTF --> PG
+    NTF -->|ping-only payload| EXT2
+    EXT2 --> SWX
+    CHAT -->|upload/download ct blob| ST
+    ST -.->|CacheFirst| SWX
+    WA & KEYS & FRT --> AUTH
+    WA & KEYS & FRT & NTF & ICE --> PG
+    EXT1 <-->|ceremony| WA
+
+    classDef ui fill:#a5d8ff,stroke:#4a9eed,color:#0b1526,stroke-width:2px
+    classDef st fill:#d0bfff,stroke:#8b5cf6,color:#160d33,stroke-width:2px
+    classDef lib fill:#c3fae8,stroke:#0ca678,color:#03281e,stroke-width:2px
+    classDef api fill:#ffd8a8,stroke:#e8590c,color:#331a00,stroke-width:2px
+    classDef sb fill:#b2f2bb,stroke:#2f9e44,color:#052e10,stroke-width:2px
+    classDef ext fill:#ffc9c9,stroke:#e03131,color:#380707,stroke-width:2px
+
+    class PAGES,OVER ui
+    class CHAT,UNL,FAM,PRES,CST st
+    class CRY,DBX,RTC,PRESL,SIG,WRTC,GAM,FMH lib
+    class WA,KEYS,FRT,NTF,ICE api
+    class AUTH,PG,RLT,ST sb
+    class EXT1,EXT2,EXT3,PEER,SWX ext
+
+    style UI fill:#dbe4ff,stroke:#4a9eed,color:#0b1526
+    style STATE fill:#e5dbff,stroke:#8b5cf6,color:#160d33
+    style LIB fill:#d3f9d8,stroke:#2f9e44,color:#052e10
+    style API fill:#ffe8cc,stroke:#e8590c,color:#331a00
+    style SB fill:#d3f9d8,stroke:#2f9e44,color:#052e10

@@ -1,0 +1,54 @@
+-- 0035_notify_prefs.sql — thông báo chi tiết per-type (Wave 4)
+--
+-- Thêm 1 field jsonb duy nhất `profiles.notify_prefs` để client đọc/ghi
+-- toàn bộ preference thông báo mà KHÔNG cần policy/API mới:
+--   - ĐỌC: qua profiles_select sẵn có (ai cũng xem được — chỉ là các cờ
+--     boolean metadata, không nhạy cảm: "user này có muốn nhận push loại X
+--     không", không tiết lộ nội dung tin nhắn).
+--   - GHI: qua profiles_update self-only (RLS 0002 có sẵn) — client cập nhật
+--     nguyên 1 field jsonb trong lần update profile, không cần API riêng.
+--
+-- SEMANTICS:
+--   - `null` (mặc định khi thêm cột) = MẶC ĐỊNH TẤT CẢ TRUE — user cũ
+--     (đã có account trước Wave 4) không thấy khác biệt gì, mọi push vẫn
+--     hoạt động như cũ. Migration KHÔNG backfill để giữ cột nhẹ: client
+--     hiểu null = full-default.
+--   - Mọi key OPTIONAL — key thiếu (hoặc object rỗng `{}`) = TRUE cho key đó.
+--     Client tự merge default khi render UI; KHÔNG có trigger/db-side
+--     normalize — shape được quản lý hoàn toàn phía client.
+--
+-- SHAPE (đầy đủ, mọi key optional):
+--   {
+--     "message":           true,  -- push khi có tin nhắn mới
+--     "call":              true,  -- push khi có cuộc gọi đến / nhỡ call
+--     "request":           true,  -- push lời mời gia đình / kết bạn
+--     "security":          true,  -- push bảo mật (đăng nhập thiết bị mới…) —
+--                                  -- KHÔNG cho phép user tắt hoàn toàn phía server
+--     "show_sender_name":  true   -- false = ẩn tên người gửi trong push
+--                                  -- (chỉ hiện "Bạn có tin nhắn mới")
+--   }
+--   Kiểu giá trị: boolean cho từng key. Key lạ/nhận giá trị khác boolean →
+--   client bỏ qua (coi như default true); server KHÔNG validate db-side.
+--
+-- SERVER CONSUMPTION (tham chiếu — agent D3 implement song song):
+--   `lib/push/notify.ts` → pushToUsers() đọc notify_prefs theo PK user_id,
+--   lọc theo type của push (message/call/request/...) và strip sender_name
+--   khỏi payload khi show_sender_name = false. Server-role đọc TRỰC TIẾP
+--   (service role bypass RLS) — không cần grant thêm cho ai.
+--
+-- TẠI SAO jsonb (không phải 5 cột boolean):
+--   - Client đọc/ghi 1 field duy nhất qua profiles RLS self-update có sẵn.
+--   - Thêm type thông báo mới sau này = chỉ sửa client + lib/push, không
+--     cần migration thêm cột.
+--
+-- TẠI SAO KHÔNG có policy/trigger/index:
+--   - Policy: dùng trọn profiles_select (đọc) + profiles_update self-only
+--     (ghi) của 0002 — field mới nằm trong cùng row nên tự nhiên tuân
+--     theo RLS row-level hiện có của profiles.
+--   - Trigger: không db-side default/check — semantics "thiếu key = true"
+--     chỉ tồn tại khi đọc, cột null nhẹ nhất có thể.
+--   - Index: jsonb per-user, luôn đọc theo PK (id) trong pushToUsers,
+--     KHÔNG bao giờ query WHERE theo field jsonb → index vô nghĩa.
+
+alter table public.profiles
+  add column if not exists notify_prefs jsonb;

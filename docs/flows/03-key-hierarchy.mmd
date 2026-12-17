@@ -1,0 +1,30 @@
+flowchart TD
+    subgraph Device
+      P[PRF output / passphrase] --> KDF[derive KEK]
+      KDF -->|AES-GCM unwrap| BLOB["{v:2, priv, pub}"]
+      BLOB --> VERIFY{derive pub từ priv<br/>== pub trong blob?}
+      VERIFY -->|khác| FAIL[KeyMismatchError — fail closed]
+      VERIFY -->|khớp| IDK["identity keypair (non-extractable)<br/>→ useUnlockStore"]
+    end
+    subgraph Server
+      KB["key_backups (blob+iv+salt+credential_id)"]
+      WC["webauthn_credentials"]
+      PROF["profiles.identity_public_key"]
+    end
+    KB -->|GET + ticket| BLOB
+    IDK -->|ECDH+HKDF unwrap| SK["sender keys<br/>conversation_member_keys"]
+    IDK -->|ECDH| MAC["call HMAC key"]
+    IDK -->|publish| PROF
+
+    classDef c0 fill:#a5d8ff,stroke:#4a9eed,color:#1a1a2e,stroke-width:2px
+    classDef c1 fill:#d0bfff,stroke:#8b5cf6,color:#1a1a2e,stroke-width:2px
+    classDef c2 fill:#c3fae8,stroke:#0ca678,color:#1a1a2e,stroke-width:2px
+    classDef c3 fill:#ffd8a8,stroke:#e8590c,color:#1a1a2e,stroke-width:2px
+    classDef c4 fill:#eebefa,stroke:#be4bdb,color:#1a1a2e,stroke-width:2px
+    classDef c5 fill:#99e9f2,stroke:#1098ad,color:#1a1a2e,stroke-width:2px
+    classDef ok fill:#b2f2bb,stroke:#2f9e44,color:#1a1a2e,stroke-width:2px
+    classDef err fill:#ffc9c9,stroke:#e03131,color:#1a1a2e,stroke-width:2px
+    classDef dec fill:#fff3bf,stroke:#f08c00,color:#1a1a2e,stroke-width:2px
+    style Device fill:#a5d8ff22,stroke:#a5d8ff,color:#1a1a2e
+    style Server fill:#d0bfff22,stroke:#d0bfff,color:#1a1a2e
+    class P,KB,WC,PROF c0

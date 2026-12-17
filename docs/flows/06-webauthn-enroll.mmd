@@ -1,0 +1,23 @@
+%%{init: {'theme':'base','themeVariables':{
+'actorBkg':'#a5d8ff','actorBorder':'#4a9eed','actorTextColor':'#0b1526','actorLineColor':'#8b5cf6',
+'signalColor':'#4a9eed','signalTextColor':'#1a1a2e','noteBkg':'#fff3bf','noteBorder':'#f08c00',
+'noteTextColor':'#331a00','activationBkg':'#c3fae8','activationBorder':'#0ca678',
+'loopTextColor':'#8b5cf6','labelTextColor':'#1a1a2e','sequenceNumberColor':'#fff'}}}%%
+sequenceDiagram
+    participant UI as enrollBiometric()
+    participant API as /api/webauthn/*
+    participant AUTH as Authenticator
+    participant DB as Supabase(service)
+
+    UI->>API: POST register/options {password? (re-auth nếu đã có cred)}
+    API-->>UI: options + challenge (+ salt client inject vào prf.eval)
+    UI->>AUTH: startRegistration(prf.eval.first=salt)
+    AUTH-->>UI: attestation + prfOutput
+    UI->>API: register/verify {attestation, deviceLabel}
+    API-->>UI: ok + backup ticket (HMAC-signed)
+    Note over UI: PRF output null (Chrome cũ/security key)<br/>→ fallback 1 assertion ceremony cùng salt
+    UI->>UI: KEK=HKDF(prfOutput) → wrap {v:2,priv,pub}
+    UI->>API: PUT /api/keys/backup {blob, iv, salt, credential_id, ticket}
+    API->>DB: upsert key_backups (+push key_changed nếu ghi đè)
+    UI->>DB: saveWrappedKey (Dexie local mirror) + publish public JWK
+    UI->>UI: finish → useUnlockStore.isUnlocked=true

@@ -1,0 +1,30 @@
+%%{init: {'theme':'base','themeVariables':{
+'actorBkg':'#a5d8ff','actorBorder':'#4a9eed','actorTextColor':'#0b1526','actorLineColor':'#8b5cf6',
+'signalColor':'#4a9eed','signalTextColor':'#1a1a2e','noteBkg':'#fff3bf','noteBorder':'#f08c00',
+'noteTextColor':'#331a00','activationBkg':'#c3fae8','activationBorder':'#0ca678',
+'loopTextColor':'#8b5cf6','labelTextColor':'#1a1a2e','sequenceNumberColor':'#fff'}}}%%
+sequenceDiagram
+    participant UI as UnlockScreen / use-unlock
+    participant DX as Dexie wrapped_keys
+    participant API as webauthn/unlock/* + keys/backup
+    participant AU as Authenticator
+
+    UI->>DX: loadWrappedKey(userId) — offline-first
+    alt blob local OK
+      DX-->>UI: {blob, iv, salt, method, cred}
+    else chưa có / thiết bị mới
+      UI->>API: GET keys/backup (ticket header nếu prf)
+      API-->>UI: server blob → mirror vào Dexie
+    end
+    alt wrap_method = webauthn_prf
+      UI->>API: POST unlock/options {credentialId} — server trả salt trong prf.eval
+      API-->>UI: options + challenge
+      UI->>AU: startAuthentication(FaceID/vân tay)
+      AU-->>UI: assertion + prfOutput
+      UI->>API: POST unlock/verify → backup ticket (mang cred)
+      UI->>UI: KEK = HKDF(prfOutput, salt) → AES-GCM unwrap
+    else wrap_method = passphrase
+      UI->>UI: KEK = PBKDF2(passphrase, salt) → unwrap<br/>sai → bad-passphrase
+    end
+    UI->>UI: parse {v:2,priv,pub} → derive pub từ priv<br/>≠ pub nhúng → key-mismatch (fail closed)
+    UI->>UI: nonExtractablePair → useUnlockStore.unlock<br/>→ chatStore refetch + publish pubkey (repair nếu lệch)

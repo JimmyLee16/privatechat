@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>PrivateChat - Gia đình &amp; Bạn bè</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Nunito Google Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            background: "#14121C",
+            surface: "#1E1B29",
+            "surface-hover": "#272336",
+            "surface-high": "#322D44",
+            primary: "#7DD3FC",
+            "primary-dark": "#38BDF8",
+            foreground: "#F3F0FA",
+            "muted-foreground": "#9D98AF",
+            border: "rgba(255, 255, 255, 0.07)",
+            online: "#4ADE80",
+          },
+          fontFamily: {
+            sans: ["Nunito", "sans-serif"],
+            headline: ["Nunito", "sans-serif"],
+            body: ["Nunito", "sans-serif"],
+          },
+          borderRadius: {
+            "2xl": "1.25rem",
+            "3xl": "1.75rem",
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      background-color: #14121C;
+      color: #F3F0FA;
+      font-family: 'Nunito', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      min-height: max(884px, 100dvh);
+    }
+    
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Subtle bouncy pulse animation for typing dots */
+    @keyframes bouncePulse {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot:nth-child(1) { animation: bouncePulse 1.2s infinite 0s ease-in-out; }
+    .typing-dot:nth-child(2) { animation: bouncePulse 1.2s infinite 0.2s ease-in-out; }
+    .typing-dot:nth-child(3) { animation: bouncePulse 1.2s infinite 0.4s ease-in-out; }
+
+    /* Hide scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#14121C] text-[#F3F0FA] flex justify-center selection:bg-sky-400/20">
+<!-- Mobile Shell Device Wrapper -->
+<div class="w-full max-w-md min-h-screen flex flex-col relative bg-[#14121C] border-x border-white/5 shadow-2xl">
+<!-- Top App Bar / Header -->
+<header class="sticky top-0 z-40 bg-[#14121C]/90 backdrop-blur-xl border-b border-white/5">
+<div class="flex justify-between items-center w-full px-4 h-16 max-w-md mx-auto">
+<!-- User Avatar & Status Profile trigger -->
+<div class="flex items-center gap-3">
+<div class="relative active:scale-95 transition-transform duration-150 cursor-pointer" title="Cài đặt cá nhân">
+<div class="w-11 h-11 rounded-full bg-gradient-to-tr from-sky-400/30 to-indigo-400/30 border-2 border-sky-400/40 p-0.5 flex items-center justify-center text-2xl shadow-inner shadow-sky-500/20">
+<span>🐻</span>
+</div>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-[2.5px] border-[#14121C] rounded-full"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-black text-xl text-[#F3F0FA] tracking-tight">PrivateChat</span>
+<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sky-400/15 text-sky-300">
+<span class="material-symbols-outlined text-xs" data-icon="verified_user" style="font-size: 13px;">verified_user</span>
+</span>
+</div>
+<span class="text-[11px] text-sky-300/80 flex items-center gap-1 font-semibold tracking-tight">
+          🔒 Mã hoá an toàn gia đình
+        </span>
+</div>
+</div>
+<!-- Trailing Action button -->
+<div class="flex items-center gap-2">
+<button aria-label="Tìm kiếm nhanh" class="w-10 h-10 rounded-full flex items-center justify-center text-sky-300 hover:text-sky-200 active:scale-95 transition-all bg-[#1E1B29] border border-white/10 hover:border-sky-400/30 shadow-sm">
+<span class="material-symbols-outlined text-xl" data-icon="search">search</span>
+</button>
+<button aria-label="Cài đặt" class="w-10 h-10 rounded-full flex items-center justify-center text-[#9D98AF] hover:text-[#F3F0FA] active:scale-95 transition-all bg-[#1E1B29] border border-white/10 shadow-sm">
+<span class="material-symbols-outlined text-xl" data-icon="tune">tune</span>
+</button>
+</div>
+</div>
+<!-- Integrated Pill Search Bar -->
+<div class="px-4 pb-3 pt-1">
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-[#9D98AF] material-symbols-outlined text-lg pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-11 bg-[#1E1B29] text-[#F3F0FA] placeholder:text-[#9D98AF]/70 text-sm pl-10 pr-4 rounded-full border border-white/5 focus:border-sky-400/50 focus:ring-2 focus:ring-sky-400/20 transition-all font-semibold outline-none" placeholder="Tìm kiếm bạn bè, gia đình, tin nhắn..." type="text"/>
+</div>
+</div>
+<!-- Quick Filter Chips Rail -->
+<div class="flex items-center gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+<button class="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-400 text-slate-900 transition-all active:scale-95 shrink-0 shadow-md shadow-sky-400/25">
+      Tất cả
+    </button>
+<button class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#1E1B29] hover:bg-[#272336] text-[#9D98AF] hover:text-[#F3F0FA] transition-all border border-white/5 active:scale-95 shrink-0 flex items-center gap-1.5">
+<span>Chưa đọc</span>
+<span class="w-4 h-4 rounded-full bg-rose-500/25 text-rose-300 text-[10px] flex items-center justify-center font-extrabold">7</span>
+</button>
+<button class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#1E1B29] hover:bg-[#272336] text-[#9D98AF] hover:text-[#F3F0FA] transition-all border border-white/5 active:scale-95 shrink-0 flex items-center gap-1">
+<span>🏡 Gia đình</span>
+</button>
+<button class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#1E1B29] hover:bg-[#272336] text-[#9D98AF] hover:text-[#F3F0FA] transition-all border border-white/5 active:scale-95 shrink-0 flex items-center gap-1">
+<span>✨ Bạn bè</span>
+</button>
+</div>
+</header>
+<!-- Main Chat List Area -->
+<main class="flex-1 overflow-y-auto px-3 pt-2 pb-28 space-y-2">
+<!-- Conversation Row 1: Anh (Fox avatar + Sunset Peach accent) -->
+<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#1E1B29]/70 hover:bg-[#272336] border border-white/[0.04] hover:border-amber-400/20 active:scale-[0.99] transition-all cursor-pointer group shadow-sm">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400/30 to-rose-400/30 border border-amber-400/30 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform duration-300 shadow-inner">
+<span>🦊</span>
+</div>
+<span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-emerald-400 border-[2.5px] border-[#1E1B29] rounded-full shadow-sm"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-extrabold text-[16px] text-[#F3F0FA] group-hover:text-amber-200 transition-colors truncate tracking-tight">Anh</h3>
+<span class="text-xs text-amber-300 font-bold">14:32</span>
+</div>
+<div class="flex justify-between items-center">
+<p class="text-[13px] text-[#9D98AF] group-hover:text-[#c4bed8] truncate pr-2 font-medium">
+          Nhớ check file báo cáo tài liệu mật nhé...
+        </p>
+<span class="shrink-0 min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-amber-950 font-black text-xs flex items-center justify-center shadow-md shadow-amber-400/25">
+          2
+        </span>
+</div>
+</div>
+</div>
+<!-- Conversation Row 2: Team Nhà (Panda avatar + Mint / Emerald accent) -->
+<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#1E1B29]/70 hover:bg-[#272336] border border-white/[0.04] hover:border-emerald-400/20 active:scale-[0.99] transition-all cursor-pointer group shadow-sm">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-400/30 to-teal-400/30 border border-emerald-400/30 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform duration-300 shadow-inner">
+<span>🐼</span>
+</div>
+<div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#272336] border border-emerald-400/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px] text-emerald-300" data-icon="group">group</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<div class="flex items-center gap-1.5 truncate">
+<h3 class="font-extrabold text-[16px] text-[#F3F0FA] group-hover:text-emerald-200 transition-colors truncate tracking-tight">Team Nhà</h3>
+<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 font-bold">Gia đình</span>
+</div>
+<span class="text-xs text-[#9D98AF] font-semibold">09:15</span>
+</div>
+<div class="flex items-center gap-1.5 text-[13px] text-emerald-300 font-bold">
+<span>Minh đang gõ</span>
+<div class="flex items-center gap-1 pt-0.5">
+<span class="typing-dot w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+<span class="typing-dot w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+<span class="typing-dot w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Conversation Row 3: Bảo Vy (Bunny avatar + Lavender Purple accent) -->
+<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#1E1B29]/70 hover:bg-[#272336] border border-white/[0.04] hover:border-purple-400/20 active:scale-[0.99] transition-all cursor-pointer group shadow-sm">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-400/30 to-pink-400/30 border border-purple-400/30 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform duration-300 shadow-inner">
+<span>🐰</span>
+</div>
+<span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-emerald-400 border-[2.5px] border-[#1E1B29] rounded-full shadow-sm"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-extrabold text-[16px] text-[#F3F0FA] group-hover:text-purple-200 transition-colors truncate tracking-tight">Bảo Vy (Design)</h3>
+<span class="text-xs text-[#9D98AF] font-semibold">Hôm qua</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-[13px] text-[#9D98AF] group-hover:text-[#c4bed8] truncate">
+<span class="material-symbols-outlined text-[16px] text-purple-300" data-icon="image">image</span>
+<span>Đã gửi 1 ảnh mã hoá 🔒</span>
+</div>
+<!-- Read Double Check receipt in sky blue -->
+<span class="material-symbols-outlined text-[17px] text-sky-400 shrink-0 ml-1" data-icon="done_all">done_all</span>
+</div>
+</div>
+</div>
+<!-- Conversation Row 4: Dự án Phoenix (Frog avatar + Lime Cyan accent) -->
+<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#1E1B29]/70 hover:bg-[#272336] border border-white/[0.04] hover:border-teal-400/20 active:scale-[0.99] transition-all cursor-pointer group shadow-sm">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-lime-400/30 to-emerald-400/30 border border-teal-400/30 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform duration-300 shadow-inner">
+<span>🐸</span>
+</div>
+<span class="absolute bottom-0.5 right-0.5 w-4 h-4 bg-[#272336] border border-teal-400/40 text-[10px] text-teal-300 rounded-full flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[11px]" data-icon="timer">timer</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<div class="flex items-center gap-1.5 truncate">
+<h3 class="font-extrabold text-[16px] text-[#F3F0FA] group-hover:text-teal-200 transition-colors truncate tracking-tight">Dự án Phoenix</h3>
+<span class="material-symbols-outlined text-[14px] text-teal-300" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<span class="text-xs text-teal-300 font-bold">Thứ Hai</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-1.5 text-[13px] text-[#9D98AF] group-hover:text-[#c4bed8] truncate pr-2 font-medium">
+<span class="material-symbols-outlined text-xs text-teal-300" data-icon="hourglass_top">hourglass_top</span>
+<span class="truncate">Tin nhắn tự huỷ trong 24h</span>
+</div>
+<span class="shrink-0 min-w-[22px] h-[22px] px-1.5 rounded-full bg-teal-300 text-teal-950 font-black text-xs flex items-center justify-center shadow-md shadow-teal-400/25">
+          5
+        </span>
+</div>
+</div>
+</div>
+<!-- Conversation Row 5: Mẹ yêu (Kitty avatar + Pink Rose accent) -->
+<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#1E1B29]/70 hover:bg-[#272336] border border-white/[0.04] hover:border-pink-400/20 active:scale-[0.99] transition-all cursor-pointer group shadow-sm">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-400/30 to-rose-400/30 border border-pink-400/30 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform duration-300 shadow-inner">
+<span>🐱</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<div class="flex items-center gap-1.5 truncate">
+<h3 class="font-extrabold text-[16px] text-[#F3F0FA] group-hover:text-pink-200 transition-colors truncate tracking-tight">Mẹ yêu</h3>
+<span class="text-[12px]">❤️</span>
+</div>
+<span class="text-xs text-[#9D98AF] font-semibold">24/10</span>
+</div>
+<div class="flex items-center justify-between">
+<p class="text-[13px] text-[#9D98AF] group-hover:text-[#c4bed8] truncate pr-2 font-medium">
+          Tối về ăn cơm không con?
+        </p>
+<span class="material-symbols-outlined text-[17px] text-[#9D98AF]/70 shrink-0" data-icon="done">done</span>
+</div>
+</div>
+</div>
+<!-- Subdued Security Status Reassurance Card -->
+<div class="pt-6 pb-4 px-4 flex flex-col items-center justify-center text-center">
+<div class="w-11 h-11 rounded-full bg-[#1E1B29] border border-sky-400/20 flex items-center justify-center mb-2.5 text-sky-300 shadow-inner shadow-sky-500/10">
+<span class="material-symbols-outlined text-xl" data-icon="shield_with_heart" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<p class="text-xs font-bold text-[#F3F0FA] tracking-tight">Bảo mật mã hoá đầu-cuối an toàn cho cả gia đình</p>
+<p class="text-[11px] text-[#9D98AF] mt-1 max-w-xs font-medium leading-relaxed">
+      Các tin nhắn, hình ảnh và ghi chú thoại hoàn toàn riêng tư giữa các thành viên.
+    </p>
+</div>
+</main>
+<!-- Floating Action Button (FAB) for composing new encrypted chat -->
+<div class="fixed bottom-6 right-5 md:right-[calc(50%-224px+20px)] z-40">
+<button aria-label="Soạn tin nhắn mới" class="w-14 h-14 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-900 flex items-center justify-center shadow-lg shadow-sky-500/30 active:scale-90 transition-all duration-200 focus:outline-none ring-4 ring-[#14121C]">
+<span class="material-symbols-outlined text-2xl" data-icon="edit" style="font-variation-settings: 'FILL' 1;">edit</span>
+</button>
+</div>
+</div>
+</body></html>

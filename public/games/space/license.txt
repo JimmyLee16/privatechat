@@ -1,0 +1,7 @@
+Pack: Space Shooter Remastered
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/space-shooter-remastered
+Download date: 2026-12-09
+
+Note: the Space Shooter Redux page redirects to this remastered CC0 pack.

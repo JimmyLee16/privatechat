@@ -1,0 +1,17 @@
+flowchart TD
+    P["Parent /family → /api/family/invite/rotate<br/>(hoặc auto tạo khi chưa có)"] --> CODE["8 số CSPRNG, TTL, single-use<br/>families.invite_code"]
+    C["Con /api/family/link {code}"] --> V{code hợp lệ<br/>+ chưa hết hạn?}
+    V -->|ok| LINK["service-role: family_members(role=child)<br/>+ child_controls defaults<br/>+ rotate code ngay sau link<br/>+ push 'family_join' tới parents"]
+    V -->|fail| ERR[invalid/expired]
+    INV["Parent /api/family/invites {username, role}<br/>→ family_invites pending"] --> ACC["Invitee /api/family/invites/accept<br/>→ setMembership(role_to_assign)"]
+
+    classDef c0 fill:#a5d8ff,stroke:#4a9eed,color:#1a1a2e,stroke-width:2px
+    classDef c1 fill:#d0bfff,stroke:#8b5cf6,color:#1a1a2e,stroke-width:2px
+    classDef c2 fill:#c3fae8,stroke:#0ca678,color:#1a1a2e,stroke-width:2px
+    classDef c3 fill:#ffd8a8,stroke:#e8590c,color:#1a1a2e,stroke-width:2px
+    classDef c4 fill:#eebefa,stroke:#be4bdb,color:#1a1a2e,stroke-width:2px
+    classDef c5 fill:#99e9f2,stroke:#1098ad,color:#1a1a2e,stroke-width:2px
+    classDef ok fill:#b2f2bb,stroke:#2f9e44,color:#1a1a2e,stroke-width:2px
+    classDef err fill:#ffc9c9,stroke:#e03131,color:#1a1a2e,stroke-width:2px
+    classDef dec fill:#fff3bf,stroke:#f08c00,color:#1a1a2e,stroke-width:2px
+    class P,C,INV c0

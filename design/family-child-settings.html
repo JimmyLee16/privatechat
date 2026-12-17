@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>PrivateChat - Cài đặt của An (Family Edition)</title>
+<!-- Google Font: Nunito Sans & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#0f0d17",
+            "outline-variant": "#3f484e",
+            "inverse-on-surface": "#312f3a",
+            "on-tertiary-container": "#754b00",
+            "surface": "#14121c",
+            "on-secondary-container": "#9ebdce",
+            "on-tertiary": "#452b00",
+            "error": "#ffb4ab",
+            "on-primary": "#003547",
+            "primary-container": "#7dd3fc",
+            "primary-fixed-dim": "#7bd1fa",
+            "surface-container-high": "#2b2833",
+            "primary-fixed": "#c0e8ff",
+            "on-tertiary-fixed-variant": "#633f00",
+            "on-error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#2d4a59",
+            "surface-bright": "#3a3843",
+            "on-tertiary-fixed": "#2a1800",
+            "secondary": "#accbdd",
+            "error-container": "#93000a",
+            "surface-container": "#201e29",
+            "on-secondary": "#143442",
+            "on-primary-fixed-variant": "#004d66",
+            "on-primary-fixed": "#001e2b",
+            "background": "#14121c",
+            "tertiary-fixed-dim": "#fcba5e",
+            "tertiary-fixed": "#ffddb5",
+            "surface-tint": "#7bd1fa",
+            "surface-variant": "#36333e",
+            "on-background": "#e6e0ef",
+            "primary": "#c5eaff",
+            "on-surface-variant": "#bec8ce",
+            "on-secondary-fixed": "#001e2b",
+            "secondary-fixed": "#c8e7f9",
+            "tertiary": "#ffdfba",
+            "tertiary-container": "#febc60",
+            "on-primary-container": "#005b78",
+            "inverse-surface": "#e6e0ef",
+            "inverse-primary": "#006686",
+            "secondary-fixed-dim": "#accbdd",
+            "surface-dim": "#14121c",
+            "on-surface": "#e6e0ef",
+            "surface-container-highest": "#36333e",
+            "secondary-container": "#2f4d5c",
+            "surface-container-low": "#1c1a24",
+            "outline": "#899298",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-md": ["Nunito Sans"],
+            "headline-md": ["Nunito Sans"],
+            "body-md": ["Nunito Sans"],
+            "label-sm": ["Nunito Sans"],
+            "headline-lg": ["Nunito Sans"],
+            "body-lg": ["Nunito Sans"]
+          },
+          "fontSize": {
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Nunito Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Smooth toggle animation */
+    .toggle-checkbox:checked + .toggle-track {
+      background-color: #38bdf8;
+    }
+    .toggle-checkbox:checked + .toggle-track .toggle-thumb {
+      transform: translateX(20px);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen flex justify-center selection:bg-primary-container selection:text-on-primary-container">
+<!-- Mobile Screen Shell Container -->
+<main class="w-full max-w-md bg-surface min-h-screen relative flex flex-col pb-12 shadow-2xl">
+<!-- 1. Top App Bar (Shared Components Schema aligned) -->
+<header class="bg-surface/90 backdrop-blur-md text-primary docked full-width top-0 sticky z-40 flex justify-between items-center w-full px-space-md py-space-sm">
+<div class="flex items-center gap-3">
+<button aria-label="Quay lại" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container hover:bg-surface-container-high active:scale-95 transition-all text-on-surface">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<h1 class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface leading-tight">
+            An's Controls
+          </h1>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Đang hoạt động · Family Safe</span>
+</div>
+</div>
+</div>
+<!-- Right Trailing: Cute Fox Child Avatar + Info Trigger -->
+<div class="flex items-center gap-2">
+<div class="relative cursor-pointer active:scale-95 transition-transform" title="An's fox avatar">
+<div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 via-orange-400 to-rose-300 p-[1.5px] flex items-center justify-center shadow-sm">
+<div class="w-full h-full rounded-full bg-surface-container-high flex items-center justify-center text-lg">
+              🦊
+            </div>
+</div>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-surface"></span>
+</div>
+<button aria-label="Thông tin bổ sung" class="w-9 h-9 rounded-full flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">info</span>
+</button>
+</div>
+</header>
+<!-- Scrollable Screen Content -->
+<div class="px-4 pt-3 space-y-5 flex-1">
+<!-- 2. Child Mini Profile Banner / Summary Chip -->
+<section class="bg-gradient-to-r from-surface-container to-surface-container-low p-4 rounded-3xl border border-white/5 relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-primary-container/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-2xl">
+              🦊
+            </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">An</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">· 9 tuổi</span>
+</div>
+<p class="font-label-sm text-label-sm text-primary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                Quyền riêng tư được bảo vệ
+              </p>
+</div>
+</div>
+<div class="bg-secondary-container/60 text-secondary-fixed text-label-sm font-label-sm font-semibold px-3 py-1.5 rounded-full flex items-center gap-1 border border-secondary/20">
+<span>🛡️</span>
+<span>Trẻ em</span>
+</div>
+</div>
+</section>
+<!-- 3. Section: GIỜ NGHỈ -->
+<section class="space-y-2">
+<div class="flex items-center gap-1.5 px-2">
+<span class="text-amber-300 text-sm">🌙</span>
+<h2 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">GIỜ NGHỈ</h2>
+</div>
+<div class="bg-[#1E1B29] rounded-3xl p-5 border border-white/5 space-y-4 shadow-lg shadow-black/20">
+<!-- Row 1: Header Toggle -->
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">bedtime</span>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg font-bold text-on-surface leading-snug">Bật giờ nghỉ 🌙</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Tự động giới hạn nhắn tin đêm</p>
+</div>
+</div>
+<!-- Cute Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only toggle-checkbox" type="checkbox"/>
+<div class="toggle-track w-12 h-7 bg-surface-container-highest rounded-full transition-colors duration-200 ease-in-out p-1 flex items-center">
+<div class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"></div>
+</div>
+</label>
+</div>
+<!-- Row 2: Time Pickers Pill Row -->
+<div class="bg-surface-container-low/70 rounded-2xl p-2.5 flex items-center justify-between border border-white/5">
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors active:scale-95 text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-amber-300">nightlight</span>
+<span class="font-label-md text-label-md font-semibold">Từ 21:00</span>
+</button>
+<div class="px-2 text-on-surface-variant font-bold text-sm">➔</div>
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors active:scale-95 text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-primary">alarm</span>
+<span class="font-label-md text-label-md font-semibold">Đến 06:00</span>
+</button>
+</div>
+<!-- Row 3: Subtext reassurance note -->
+<div class="flex items-start gap-2 pt-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary flex-shrink-0 mt-0.5">info</span>
+<p class="font-label-sm text-label-sm leading-relaxed">
+              Con không gửi được tin nhắn trong giờ này (đọc vẫn được).
+            </p>
+</div>
+</div>
+</section>
+<!-- 4. Section: GIÁM SÁT TÔN TRỌNG -->
+<section class="space-y-2">
+<div class="flex items-center gap-1.5 px-2">
+<span class="material-symbols-outlined text-[17px] text-sky-400">visibility</span>
+<h2 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">GIÁM SÁT TÔN TRỌNG</h2>
+</div>
+<div class="bg-[#1E1B29] rounded-3xl border border-white/5 divide-y divide-zinc-800/40 shadow-lg shadow-black/20 overflow-hidden">
+<!-- Item 1: Banner máy con -->
+<div class="p-4 flex items-center justify-between gap-3 hover:bg-surface-container/30 transition-colors">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">visibility</span>
+</div>
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-on-surface">Hiện banner giám sát trên máy con 👁</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Con thấy nhắc nhở nhẹ nhàng</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only toggle-checkbox" type="checkbox"/>
+<div class="toggle-track w-12 h-7 bg-surface-container-highest rounded-full transition-colors duration-200 ease-in-out p-1 flex items-center">
+<div class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"></div>
+</div>
+</label>
+</div>
+<!-- Item 2: Cuộc gọi thoại/video -->
+<div class="p-4 flex items-center justify-between gap-3 hover:bg-surface-container/30 transition-colors">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">videocam</span>
+</div>
+<div class="pr-1">
+<h3 class="font-body-md text-body-md font-semibold text-on-surface">Cho phép cuộc gọi thoại/video 📹</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Ba mẹ không nghe được cuộc gọi — chỉ xem lịch sử</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only toggle-checkbox" type="checkbox"/>
+<div class="toggle-track w-12 h-7 bg-surface-container-highest rounded-full transition-colors duration-200 ease-in-out p-1 flex items-center">
+<div class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"></div>
+</div>
+</label>
+</div>
+<!-- Item 3: Giới hạn thời gian dùng mỗi ngày -->
+<div class="p-4 flex items-center justify-between gap-3 hover:bg-surface-container/30 transition-colors cursor-pointer active:bg-surface-container/50">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">hourglass_top</span>
+</div>
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-on-surface">Giới hạn thời gian dùng mỗi ngày</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Hiện tại: <span class="text-amber-300 font-semibold">1 giờ 30 phút / ngày</span></p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="font-label-sm text-label-sm bg-surface-container px-2.5 py-1 rounded-full text-secondary font-medium border border-white/5">Đổi</span>
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Section: DANH BẠ AN TOÀN -->
+<section class="space-y-2">
+<div class="flex items-center gap-1.5 px-2">
+<span class="material-symbols-outlined text-[17px] text-amber-300">group</span>
+<h2 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">DANH BẠ AN TOÀN</h2>
+</div>
+<div class="bg-[#1E1B29] rounded-3xl border border-white/5 divide-y divide-zinc-800/40 shadow-lg shadow-black/20 overflow-hidden">
+<!-- Row 1: Danh bạ được duyệt -->
+<button class="w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-surface-container/30 transition-colors active:bg-surface-container/50">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">shield_person</span>
+</div>
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-on-surface">Danh bạ được duyệt</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">5 liên hệ an toàn (Ông bà, Bố mẹ, Gia sư)</p>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="font-label-sm text-label-sm text-primary font-semibold mr-1">5 người</span>
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</div>
+</button>
+<!-- Row 2: Yêu cầu đang chờ duyệt -->
+<button class="w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-surface-container/30 transition-colors active:bg-surface-container/50">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">person_add</span>
+</div>
+<div>
+<h3 class="font-body-md text-body-md font-semibold text-on-surface">Yêu cầu đang chờ duyệt</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Liên hệ mới cần ba mẹ đồng ý</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-label-sm font-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                1 chờ duyệt
+              </span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<!-- 6. Bottom Security Reassurance Card -->
+<footer class="pt-2 pb-4">
+<div class="p-4 rounded-3xl bg-gradient-to-b from-surface-container-low to-surface-container-lowest border border-sky-400/20 shadow-md">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-2xl bg-sky-400/15 text-sky-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<div class="space-y-1">
+<p class="font-body-md text-body-md font-medium text-on-surface leading-snug">
+                Kiểm soát của ba mẹ không phá mã hoá — con vẫn riêng tư với bạn bè
+              </p>
+<p class="font-label-sm text-label-sm text-on-surface-variant/80 font-normal">
+                Mã hoá đầu-cuối AES-256 · PrivateChat Family Edition
+              </p>
+</div>
+</div>
+</div>
+</footer>
+</div>
+</main>
+<script>
+    // Lightweight toggle micro-interaction
+    document.querySelectorAll('.toggle-checkbox').forEach(box => {
+      box.addEventListener('change', function() {
+        const row = this.closest('.flex');
+        if (row) {
+          row.classList.add('transition-all', 'duration-150');
+        }
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cài đặt - PrivateChat Family</title>
+<!-- Google Fonts: Nunito & Nunito Sans for extra rounded friendly parenting feel -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-background": "#e6e0ef",
+            "on-tertiary-fixed": "#2a1800",
+            "on-secondary-fixed-variant": "#2d4a59",
+            "tertiary-fixed": "#ffddb5",
+            "surface-container-low": "#1c1a24",
+            "on-tertiary": "#452b00",
+            "outline-variant": "#3f484e",
+            "on-tertiary-fixed-variant": "#633f00",
+            "on-tertiary-container": "#754b00",
+            "inverse-primary": "#006686",
+            "secondary-container": "#2f4d5c",
+            "tertiary-container": "#febc60",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#fcba5e",
+            "surface-container": "#201e29",
+            "on-surface-variant": "#bec8ce",
+            "surface-container-highest": "#36333e",
+            "secondary-fixed-dim": "#accbdd",
+            "on-secondary-fixed": "#001e2b",
+            "tertiary": "#ffdfba",
+            "on-primary-fixed": "#001e2b",
+            "surface-dim": "#14121c",
+            "inverse-surface": "#e6e0ef",
+            "surface-container-lowest": "#0f0d17",
+            "surface": "#14121c",
+            "on-error": "#690005",
+            "background": "#14121c",
+            "surface-variant": "#36333e",
+            "outline": "#899298",
+            "on-primary-fixed-variant": "#004d66",
+            "error-container": "#93000a",
+            "secondary-fixed": "#c8e7f9",
+            "surface-container-high": "#2b2833",
+            "error": "#ffb4ab",
+            "secondary": "#accbdd",
+            "on-secondary": "#143442",
+            "primary-container": "#7dd3fc",
+            "surface-bright": "#3a3843",
+            "on-primary": "#003547",
+            "primary": "#c5eaff",
+            "on-primary-container": "#005b78",
+            "surface-tint": "#7bd1fa",
+            "primary-fixed": "#c0e8ff",
+            "on-secondary-container": "#9ebdce",
+            "on-surface": "#e6e0ef",
+            "primary-fixed-dim": "#7bd1fa",
+            "inverse-on-surface": "#312f3a"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          fontFamily: {
+            "label-sm": ["Nunito Sans", "Nunito", "sans-serif"],
+            "headline-lg": ["Nunito Sans", "Nunito", "sans-serif"],
+            "body-lg": ["Nunito Sans", "Nunito", "sans-serif"],
+            "body-md": ["Nunito Sans", "Nunito", "sans-serif"],
+            "headline-md": ["Nunito Sans", "Nunito", "sans-serif"],
+            "label-md": ["Nunito Sans", "Nunito", "sans-serif"]
+          },
+          fontSize: {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Nunito', 'Nunito Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#14121C] text-on-surface antialiased min-h-screen flex justify-center selection:bg-primary-container selection:text-on-primary-container">
+<!-- Mobile Container (Max 390px, iOS friendly canvas) -->
+<div class="w-full max-w-[390px] min-h-screen flex flex-col bg-[#14121C] relative pb-10">
+<!-- Top App Bar (Header with Sticky Position) -->
+<header class="sticky top-0 z-50 flex items-center justify-between w-full h-14 px-4 bg-[#14121C]/90 backdrop-blur-md transition-colors border-b border-white/[0.04]">
+<!-- Back Action -->
+<button aria-label="Quay lại" class="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-primary-container hover:bg-white/5 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_back_ios_new">arrow_back_ios_new</span>
+</button>
+<!-- Screen Title -->
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Cài đặt</h1>
+<!-- Right Soft Shield / Lock Badge -->
+<div class="w-10 h-10 -mr-1 flex items-center justify-center">
+<div class="w-8 h-8 rounded-full bg-primary-container/10 border border-primary-container/20 flex items-center justify-center text-primary-container" title="Bảo mật đầu cuối gia đình">
+<span class="material-symbols-outlined fill-icon text-[18px]" data-icon="verified_user">verified_user</span>
+</div>
+</div>
+</header>
+<!-- Main Settings Scroll Area -->
+<main class="flex-1 px-4 pt-3 flex flex-col gap-6">
+<!-- Profile Card (Parent Account) -->
+<div class="relative bg-[#1E1B29] rounded-[24px] p-4 border border-white/5 shadow-sm hover:border-white/10 transition-all cursor-pointer group active:scale-[0.99]">
+<div class="flex items-center gap-3.5">
+<!-- Avatar: Cute Fox on Peach Gradient with Online Pulse Dot -->
+<div class="relative flex-shrink-0">
+<div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 via-orange-400 to-rose-300 flex items-center justify-center text-3xl shadow-inner border-2 border-white/10 select-none">
+              🦊
+            </div>
+<!-- Online status green badge -->
+<span class="absolute bottom-0 right-0 w-4 h-4 bg-emerald-400 rounded-full border-2 border-[#1E1B29] shadow-sm flex items-center justify-center">
+<span class="w-1.5 h-1.5 bg-white rounded-full"></span>
+</span>
+</div>
+<!-- Profile Details -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<h2 class="font-headline-md text-headline-md font-extrabold text-on-surface truncate">Nam</h2>
+<span class="w-4 h-4 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-[10px] font-bold" title="Tài khoản cha mẹ đã xác thực">
+                ✓
+              </span>
+</div>
+<p class="font-label-sm text-label-sm text-zinc-400">@nam</p>
+<!-- Parent Shield Badge / Chip -->
+<div class="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container/15 border border-primary-container/25 text-primary-container font-label-sm text-[11px] font-semibold">
+<span class="material-symbols-outlined fill-icon text-[12px]" data-icon="shield">shield</span>
+<span>Tài khoản Trưởng gia đình 🛡️</span>
+</div>
+</div>
+<!-- Chevron Right -->
+<div class="text-zinc-500 group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Subtle security signature footnote in card -->
+<div class="mt-3 pt-2.5 border-t border-white/[0.04] flex items-center justify-between text-zinc-400 font-label-sm text-[11px]">
+<span>Mã khoá gia đình #E2E-89A4</span>
+<span class="text-emerald-400/90 flex items-center gap-1 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Đồng bộ an toàn
+          </span>
+</div>
+</div>
+<!-- Section: GIA ĐÌNH -->
+<section>
+<div class="flex items-center justify-between px-1 mb-2">
+<h3 class="text-[12px] tracking-wider uppercase text-zinc-400 font-bold font-label-sm flex items-center gap-1.5">
+<span>👨‍👩‍👦</span>
+<span>GIA ĐÌNH</span>
+</h3>
+<span class="font-label-sm text-[11px] text-zinc-400">2 trẻ liên kết</span>
+</div>
+<div class="bg-[#1E1B29] rounded-[24px] border border-white/5 divide-y divide-white/[0.04] overflow-hidden shadow-sm">
+<!-- Row 1: Gia đình with cute squircle and pending badge -->
+<button class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] active:bg-white/[0.04] transition-colors group" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-[16px] bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-400/30 flex items-center justify-center text-xl flex-shrink-0">
+                👨‍👩‍👧
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-body-lg text-body-md font-bold text-on-surface">Gia đình</span>
+</div>
+<p class="font-body-md text-label-sm text-zinc-400 truncate">2 con · 1 yêu cầu duyệt kết bạn</p>
+</div>
+</div>
+<div class="flex items-center gap-2 flex-shrink-0">
+<!-- Pending Pill Warning Tag -->
+<span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-label-sm text-[12px] font-bold inline-flex items-center gap-1 shadow-sm">
+<span>1 chờ duyệt</span>
+<span class="text-[11px]">⏳</span>
+</span>
+<span class="material-symbols-outlined text-zinc-500 group-hover:text-primary-container transition-colors text-[20px]" data-icon="chevron_right">chevron_right</span>
+</div>
+</button>
+<!-- Row 2: Chế độ an toàn cho trẻ (Parental Controls toggle) -->
+<div class="w-full p-4 flex items-center justify-between gap-3 text-left">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-[16px] bg-gradient-to-br from-sky-400/20 to-blue-500/20 border border-sky-400/30 flex items-center justify-center text-primary-container flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="health_and_safety">health_and_safety</span>
+</div>
+<div class="min-w-0">
+<span class="font-body-lg text-body-md font-bold text-on-surface block">Chế độ an toàn cho trẻ</span>
+<p class="font-body-md text-label-sm text-zinc-400 truncate">Chặn liên hệ lạ &amp; bộ lọc nhạy cảm</p>
+</div>
+</div>
+<!-- iOS Style Toggle -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" id="safety-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Section: BẢO MẬT -->
+<section>
+<div class="flex items-center px-1 mb-2">
+<h3 class="text-[12px] tracking-wider uppercase text-zinc-400 font-bold font-label-sm flex items-center gap-1.5">
+<span>🛡️</span>
+<span>BẢO MẬT</span>
+</h3>
+</div>
+<div class="bg-[#1E1B29] rounded-[24px] border border-white/5 divide-y divide-white/[0.04] overflow-hidden shadow-sm">
+<!-- Row 1: Thiết bị & khoá -->
+<button class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] active:bg-white/[0.04] transition-colors group" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-[16px] bg-sky-500/10 border border-sky-500/20 text-primary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="key">key</span>
+</div>
+<div class="min-w-0">
+<span class="font-body-lg text-body-md font-bold text-on-surface block">Thiết bị &amp; khoá</span>
+<p class="font-body-md text-label-sm text-zinc-400">iPhone 14 Pro, iPad Mini</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 flex-shrink-0">
+<span class="font-label-md text-label-sm text-zinc-400 font-medium">2 thiết bị</span>
+<span class="material-symbols-outlined text-zinc-500 group-hover:text-primary-container transition-colors text-[20px]" data-icon="chevron_right">chevron_right</span>
+</div>
+</button>
+<!-- Row 2: Đăng ký lại khuôn mặt -->
+<button class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] active:bg-white/[0.04] transition-colors group" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-[16px] bg-purple-500/10 border border-purple-500/20 text-purple-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="face">face</span>
+</div>
+<div class="min-w-0">
+<span class="font-body-lg text-body-md font-bold text-on-surface block">Đăng ký lại khuôn mặt</span>
+<p class="font-body-md text-label-sm text-zinc-400">Face ID mở khoá phụ huynh</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-zinc-500 group-hover:text-primary-container transition-colors text-[20px] flex-shrink-0" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Row 3: Sao lưu khoá -->
+<button class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] active:bg-white/[0.04] transition-colors group" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-[16px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined fill-icon text-[22px]" data-icon="shield">shield</span>
+</div>
+<div class="min-w-0">
+<span class="font-body-lg text-body-md font-bold text-on-surface block">Sao lưu khoá</span>
+<p class="font-body-md text-label-sm text-zinc-400">Đám mây mã hoá riêng tư</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 flex-shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-label-sm text-[12px] font-semibold">
+                Đã bật
+              </span>
+<span class="material-symbols-outlined text-zinc-500 group-hover:text-primary-container transition-colors text-[20px]" data-icon="chevron_right">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Section: GIAO DIỆN -->
+<section>
+<div class="flex items-center px-1 mb-2">
+<h3 class="text-[12px] tracking-wider uppercase text-zinc-400 font-bold font-label-sm flex items-center gap-1.5">
+<span>🎨</span>
+<span>GIAO DIỆN</span>
+</h3>
+</div>
+<div class="bg-[#1E1B29] rounded-[24px] p-4 border border-white/5 shadow-sm flex flex-col gap-3.5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-[14px] bg-pink-500/10 border border-pink-500/20 text-pink-300 flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="palette">palette</span>
+</div>
+<div>
+<span class="font-body-lg text-body-md font-bold text-on-surface block">Chế độ hiển thị</span>
+<p class="font-body-md text-label-sm text-zinc-400">Tuỳ biến phong cách ngày và đêm</p>
+</div>
+</div>
+<!-- Segmented Pill Control -->
+<div class="grid grid-cols-3 p-1 bg-[#14121C] rounded-full border border-white/[0.06] text-center" role="tablist">
+<!-- Active Segment: Tự động -->
+<button class="py-2 px-3 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm transition-transform active:scale-95 flex items-center justify-center gap-1" type="button">
+<span>Tự động</span>
+</button>
+<!-- Inactive: Tối -->
+<button class="py-2 px-3 rounded-full text-zinc-400 hover:text-on-surface font-label-md text-label-md font-semibold transition-colors flex items-center justify-center gap-1" type="button">
+<span>Tối</span>
+</button>
+<!-- Inactive: Sáng -->
+<button class="py-2 px-3 rounded-full text-zinc-400 hover:text-on-surface font-label-md text-label-md font-semibold transition-colors flex items-center justify-center gap-1" type="button">
+<span>Sáng</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Danger Zone / Logout Action -->
+<section class="pt-2 flex flex-col gap-2.5">
+<button class="w-full py-3.5 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500/15 border border-red-500/20 flex items-center justify-center gap-2 font-headline-md text-body-lg font-bold active:scale-[0.98] transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="logout">logout</span>
+<span>Đăng xuất</span>
+</button>
+<p class="font-label-sm text-[12px] leading-relaxed text-zinc-400 text-center px-3">
+          Đăng xuất sẽ xoá khoá phiên trên thiết bị này. Bạn sẽ cần nhập lại khoá sao lưu để truy cập các tin nhắn đã qua.
+        </p>
+</section>
+<!-- Footer Info -->
+<footer class="pt-4 pb-6 flex flex-col items-center justify-center text-center gap-1 border-t border-white/[0.04]">
+<div class="inline-flex items-center gap-1.5 text-zinc-400 font-label-sm text-[12px] font-semibold">
+<span>PrivateChat · Tin nhắn gia đình luôn riêng tư 🔒</span>
+</div>
+<span class="text-zinc-500 font-label-sm text-[11px]">Phiên bản 2.4 (Family Edition)</span>
+</footer>
+</main>
+</div>
+</body></html>

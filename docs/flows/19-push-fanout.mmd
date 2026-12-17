@@ -1,0 +1,30 @@
+flowchart TD
+    subgraph Layer1["Web Push (app đóng/ẩn) — app/sw.ts"]
+      P["push event {type,conv_id,call_id,sender_name}<br/>PING-ONLY — không nội dung (qua Google/APNs)"]
+      P --> VIS{tab visible?}
+      VIS -->|có| PM[postMessage pc-push-foreground → in-app toast]
+      VIS -->|không| N[showNotification: title=tên người gửi/caller,<br/>body generic, tag dedupe pc-type-id,<br/>badge dot cho 'message']
+      N --> CLICK["notificationclick → focus tab cùng URL /<br/>navigate /chat/{conv} | /family | /settings (key_changed)"]
+    end
+    subgraph Send["Server fan-out"]
+      SN["/api/messages/notify (caller là member,<br/>rate-limit 60/60s) → pushToUsers"]
+      SN --> PREFS["profiles.notify_prefs: tắt type → skip;<br/>show_sender_name=false → payload clone bỏ tên"]
+      PREFS --> WP[web-push VAPID → subs; 404/410 → xoá push_subscriptions]
+    end
+    subgraph Layer2["In-app (app mở)"]
+      RT["realtime user:{me} → toast + unread badge<br/>NotificationPrompt xin quyền 1 lần"]
+    end
+
+    classDef c0 fill:#a5d8ff,stroke:#4a9eed,color:#1a1a2e,stroke-width:2px
+    classDef c1 fill:#d0bfff,stroke:#8b5cf6,color:#1a1a2e,stroke-width:2px
+    classDef c2 fill:#c3fae8,stroke:#0ca678,color:#1a1a2e,stroke-width:2px
+    classDef c3 fill:#ffd8a8,stroke:#e8590c,color:#1a1a2e,stroke-width:2px
+    classDef c4 fill:#eebefa,stroke:#be4bdb,color:#1a1a2e,stroke-width:2px
+    classDef c5 fill:#99e9f2,stroke:#1098ad,color:#1a1a2e,stroke-width:2px
+    classDef ok fill:#b2f2bb,stroke:#2f9e44,color:#1a1a2e,stroke-width:2px
+    classDef err fill:#ffc9c9,stroke:#e03131,color:#1a1a2e,stroke-width:2px
+    classDef dec fill:#fff3bf,stroke:#f08c00,color:#1a1a2e,stroke-width:2px
+    style Layer1 fill:#a5d8ff22,stroke:#a5d8ff,color:#1a1a2e
+    style Send fill:#d0bfff22,stroke:#d0bfff,color:#1a1a2e
+    style Layer2 fill:#c3fae822,stroke:#c3fae8,color:#1a1a2e
+    class P,SN,RT c0

@@ -1,0 +1,16 @@
+%%{init: {'theme':'base','themeVariables':{
+'stateBkg':'#a5d8ff','stateBorder':'#4a9eed','stateTextColor':'#0b1526',
+'transitionColor':'#8b5cf6','transitionLabelColor':'#160d33',
+'noteBkg':'#fff3bf','noteBorder':'#f08c00'}}}%%
+stateDiagram-v2
+    [*] --> idle
+    idle --> ringing: startCall (caller) /<br/>call_logs INSERT (callee)
+    ringing --> connecting: callee accept → answer HMAC ok
+    ringing --> finalized: timeout → missed /<br/>decline / caller cancel
+    connecting --> active: ICE connected → media P2P
+    connecting --> ringing: offer retry
+    active --> reconnecting: ICE disconnected/failed
+    reconnecting --> active: ICE restart thành công
+    reconnecting --> finalized: watchdog hết hạn
+    active --> finalized: hangup / peer hangup
+    finalized --> idle: cleanup streams+timers+channel,<br/>release wake lock,<br/>caller update call_logs {status,duration}

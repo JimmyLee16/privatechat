@@ -1,0 +1,7 @@
+Pack: Particle Pack
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/particle-pack
+Download date: 2026-12-09
+
+Selected transparent textures were resized to 64 x 64 pixels.

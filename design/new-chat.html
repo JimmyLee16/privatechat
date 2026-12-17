@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>PrivateChat - Tin nhắn mới (Family Edition)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#accbdd",
+            "on-tertiary-fixed-variant": "#633f00",
+            "on-error-container": "#ffdad6",
+            "surface-container-highest": "#36333e",
+            "surface": "#14121c",
+            "primary": "#c5eaff",
+            "tertiary-fixed-dim": "#fcba5e",
+            "tertiary-container": "#febc60",
+            "surface-container-lowest": "#0f0d17",
+            "secondary-fixed-dim": "#accbdd",
+            "outline-variant": "#3f484e",
+            "on-primary-container": "#005b78",
+            "surface-dim": "#14121c",
+            "on-primary-fixed-variant": "#004d66",
+            "on-secondary-fixed-variant": "#2d4a59",
+            "inverse-surface": "#e6e0ef",
+            "on-surface": "#e6e0ef",
+            "on-error": "#690005",
+            "on-primary": "#003547",
+            "tertiary": "#ffdfba",
+            "error": "#ffb4ab",
+            "surface-container-high": "#2b2833",
+            "surface-bright": "#3a3843",
+            "secondary-container": "#2f4d5c",
+            "tertiary-fixed": "#ffddb5",
+            "primary-fixed-dim": "#7bd1fa",
+            "on-tertiary": "#452b00",
+            "surface-container-low": "#1c1a24",
+            "on-secondary": "#143442",
+            "on-tertiary-container": "#754b00",
+            "on-surface-variant": "#bec8ce",
+            "secondary-fixed": "#c8e7f9",
+            "on-secondary-fixed": "#001e2b",
+            "primary-container": "#7dd3fc",
+            "on-tertiary-fixed": "#2a1800",
+            "surface-container": "#201e29",
+            "on-secondary-container": "#9ebdce",
+            "on-background": "#e6e0ef",
+            "primary-fixed": "#c0e8ff",
+            "inverse-on-surface": "#312f3a",
+            "outline": "#899298",
+            "surface-variant": "#36333e",
+            "inverse-primary": "#006686",
+            "error-container": "#93000a",
+            "surface-tint": "#7bd1fa",
+            "on-primary-fixed": "#001e2b",
+            "background": "#14121c"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Nunito Sans"],
+            "headline-md": ["Nunito Sans"],
+            "body-md": ["Nunito Sans"],
+            "label-md": ["Nunito Sans"],
+            "headline-lg": ["Nunito Sans"],
+            "body-lg": ["Nunito Sans"],
+            "family-cute": ["Nunito", "sans-serif"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    * {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen flex justify-center selection:bg-primary-container selection:text-on-primary-container">
+<!-- Mobile Container Mockup -->
+<div class="w-full max-w-md bg-surface flex flex-col min-h-screen relative shadow-2xl overflow-x-hidden pb-32">
+<!-- Top Status Bar Placeholder for Mobile Frame Feel -->
+<div class="w-full h-2 bg-transparent z-50"></div>
+<!-- TopAppBar JSON Executed Component -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-4 h-14 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-850">
+<!-- Leading back navigation -->
+<button aria-label="Quay lại" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-zinc-100 hover:text-blue-300 transition-colors active:opacity-70 focus:outline-none" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="arrow_back">arrow_back</span>
+</button>
+<!-- Center Headline -->
+<div class="flex flex-col items-center">
+<h1 class="font-headline text-base font-semibold text-zinc-100 tracking-tight">Tin nhắn mới</h1>
+<span class="font-label text-[10px] text-primary-container font-medium -mt-0.5 tracking-wide flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container inline-block animate-pulse"></span>
+          Tài khoản Bé Yêu
+        </span>
+</div>
+<!-- Trailing Action Text -->
+<button class="text-blue-400 font-label text-base font-medium px-2 py-1 rounded-full hover:text-blue-300 transition-colors active:opacity-70 focus:outline-none" type="button">
+        Hủy
+      </button>
+</header>
+<!-- Main Content Canvas (Compensate fixed header) -->
+<main class="flex-1 px-4 pt-16 flex flex-col gap-3.5">
+<!-- Friendly Child-Safety Badge Banner -->
+<section class="mt-1">
+<div class="bg-surface-container-low rounded-xl p-3 border border-outline-variant/30 flex items-center gap-2.5 shadow-sm">
+<div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-lg" data-icon="verified_user" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-on-surface font-family-cute font-bold">Danh bạ an toàn gia đình</span>
+<span class="bg-secondary-container/60 text-secondary-fixed text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">E2EE</span>
+</div>
+<p class="font-label-sm text-[11px] text-on-surface-variant leading-tight truncate">
+              Mã hoá bảo mật tự động kích hoạt cho bé
+            </p>
+</div>
+<span class="material-symbols-outlined text-outline text-base" data-icon="shield">shield</span>
+</div>
+</section>
+<!-- Segmented Control (Pill switcher) -->
+<nav aria-label="Kiểu trò chuyện" class="bg-surface-container-lowest p-1 rounded-full border border-outline-variant/20 flex gap-1 items-center">
+<button class="flex-1 py-1.5 px-4 rounded-full font-label-md text-label-md font-bold transition-all text-center flex items-center justify-center gap-1.5 bg-primary-container text-on-primary-container shadow-sm" type="button">
+<span class="material-symbols-outlined text-base" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+<span>Cá nhân</span>
+</button>
+<button class="flex-1 py-1.5 px-4 rounded-full font-label-md text-label-md font-semibold text-on-surface-variant hover:text-on-surface transition-all text-center flex items-center justify-center gap-1.5 active:scale-95" type="button">
+<span class="material-symbols-outlined text-base" data-icon="group">group</span>
+<span>Nhóm</span>
+<span class="bg-surface-container-high text-outline text-[10px] px-1.5 py-0.2 rounded-full">Gia đình</span>
+</button>
+</nav>
+<!-- Pill Search Bar -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-lg pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-11 pl-10 pr-10 bg-surface-container-low border border-outline-variant/30 rounded-full font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" placeholder="Tìm bạn bè, người thân..." type="text"/>
+<button aria-label="Bộ lọc thoại" class="absolute right-3 w-6 h-6 rounded-full flex items-center justify-center text-outline hover:text-on-surface active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-base" data-icon="mic">mic</span>
+</button>
+</div>
+<!-- Selected Chips Row -->
+<section aria-labelledby="selected-chips-title" class="space-y-1.5 pt-0.5">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-sm text-label-sm text-secondary font-bold tracking-wide" id="selected-chips-title">
+            ĐÃ CHỌN (2):
+          </span>
+<button class="font-label-sm text-[11px] text-outline hover:text-error transition-colors" type="button">
+            Xoá hết
+          </button>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar">
+<!-- Chip 1: Fox -->
+<div class="inline-flex items-center gap-1.5 bg-surface-container-high border border-primary-container/40 pl-1.5 pr-2.5 py-1 rounded-full text-on-surface shadow-sm shrink-0 transition-transform active:scale-95">
+<div class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 flex items-center justify-center text-xs shadow-inner">
+              🦊
+            </div>
+<span class="font-label-md text-label-md font-bold text-on-surface font-family-cute">Anh</span>
+<button aria-label="Bỏ chọn Anh" class="w-4 h-4 ml-0.5 rounded-full bg-surface-container hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface text-xs leading-none transition-colors" type="button">
+              ✕
+            </button>
+</div>
+<!-- Chip 2: Bunny -->
+<div class="inline-flex items-center gap-1.5 bg-surface-container-high border border-primary-container/40 pl-1.5 pr-2.5 py-1 rounded-full text-on-surface shadow-sm shrink-0 transition-transform active:scale-95">
+<div class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 via-violet-400 to-pink-300 flex items-center justify-center text-xs shadow-inner">
+              🐰
+            </div>
+<span class="font-label-md text-label-md font-bold text-on-surface font-family-cute">Bảo Vy</span>
+<button aria-label="Bỏ chọn Bảo Vy" class="w-4 h-4 ml-0.5 rounded-full bg-surface-container hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface text-xs leading-none transition-colors" type="button">
+              ✕
+            </button>
+</div>
+<!-- Add Quick Helper Tag -->
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest border border-dashed border-outline-variant/60 px-3 py-1 rounded-full text-outline hover:text-secondary text-label-sm font-medium shrink-0 cursor-pointer">
+<span class="material-symbols-outlined text-xs" data-icon="add">add</span>
+<span>Thêm tag</span>
+</div>
+</div>
+</section>
+<!-- Contact List Header -->
+<section class="mt-1 space-y-2">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-primary-container rounded-full inline-block"></span>
+<h2 class="font-label-sm text-label-sm font-extrabold text-on-surface-variant tracking-wider uppercase">
+              LIÊN HỆ AN TOÀN
+            </h2>
+<span class="bg-surface-container-highest text-secondary-fixed text-[11px] font-bold px-1.5 py-0.2 rounded-full">
+              5 liên hệ
+            </span>
+</div>
+<span class="font-label-sm text-[11px] text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-xs text-primary-container" data-icon="verified">verified</span>
+            Phụ huynh bảo hộ
+          </span>
+</div>
+<!-- Bento/Card Stack Contacts List -->
+<div class="bg-surface-container-low rounded-2xl border border-white/5 divide-y divide-white/5 overflow-hidden shadow-md">
+<!-- 1. Anh (Selected) -->
+<article class="p-3 flex items-center justify-between hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="flex items-center gap-3 min-w-0">
+<!-- Avatar -->
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 flex items-center justify-center text-2xl shadow-inner border border-white/10">
+                  🦊
+                </div>
+<!-- Presence indicator -->
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-surface-container-low" title="Đang online"></span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-body-lg font-family-cute font-extrabold text-on-surface group-hover:text-primary-container transition-colors truncate">
+                    Anh
+                  </h3>
+<span class="bg-primary/10 text-primary-container text-[10px] font-bold px-1.5 py-0.2 rounded-full">Anh trai</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">@anh.ng</p>
+</div>
+</div>
+<!-- Selected Sky Blue Radio Checkmark -->
+<div class="w-7 h-7 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm shrink-0">
+<span class="material-symbols-outlined text-base font-bold" data-icon="check">check</span>
+</div>
+</article>
+<!-- 2. Bảo Vy (Selected) -->
+<article class="p-3 flex items-center justify-between hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-300 via-violet-400 to-pink-300 flex items-center justify-center text-2xl shadow-inner border border-white/10">
+                  🐰
+                </div>
+<!-- Idle/Mobile Presence indicator -->
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-surface-container-low" title="Đang online"></span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-body-lg font-family-cute font-extrabold text-on-surface group-hover:text-primary-container transition-colors truncate">
+                    Bảo Vy
+                  </h3>
+<span class="bg-purple-950/60 text-purple-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-purple-800/30">Chị họ</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">@baovy.design</p>
+</div>
+</div>
+<!-- Selected Sky Blue Radio Checkmark -->
+<div class="w-7 h-7 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm shrink-0">
+<span class="material-symbols-outlined text-base font-bold" data-icon="check">check</span>
+</div>
+</article>
+<!-- 3. Mẹ yêu (Unselected) -->
+<article class="p-3 flex items-center justify-between hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-300 via-rose-400 to-red-400 flex items-center justify-center text-2xl shadow-inner border border-white/10">
+                  🐱
+                </div>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-body-lg font-family-cute font-extrabold text-on-surface group-hover:text-primary-container transition-colors truncate">
+                    Mẹ yêu
+                  </h3>
+<span class="bg-rose-950/70 text-rose-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-rose-800/40">Gia đình ❤️</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">@meyeu</p>
+</div>
+</div>
+<!-- Unselected Circle Radio Button -->
+<div class="w-7 h-7 rounded-full border-2 border-outline-variant hover:border-primary-container flex items-center justify-center shrink-0 transition-colors"></div>
+</article>
+<!-- 4. Dự án Phoenix (Unselected) -->
+<article class="p-3 flex items-center justify-between hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-300 via-teal-400 to-cyan-400 flex items-center justify-center text-2xl shadow-inner border border-white/10">
+                  🐸
+                </div>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-body-lg font-family-cute font-extrabold text-on-surface group-hover:text-primary-container transition-colors truncate">
+                    Dự án Phoenix
+                  </h3>
+<span class="bg-teal-950/60 text-teal-200 text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-teal-800/40">Học tập</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">@phoenix.bot</p>
+</div>
+</div>
+<!-- Unselected Circle Radio Button -->
+<div class="w-7 h-7 rounded-full border-2 border-outline-variant hover:border-primary-container flex items-center justify-center shrink-0 transition-colors"></div>
+</article>
+<!-- 5. Bin (Gated Child Account Contact) -->
+<article class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-surface-container-lowest/60 hover:bg-surface-container/50 transition-colors opacity-95">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-slate-400 via-zinc-500 to-sky-600 flex items-center justify-center text-2xl shadow-inner border border-white/10 grayscale-[30%]">
+                  🤖
+                </div>
+<!-- Warning badge on avatar -->
+<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center text-[10px] font-bold">!</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-body-lg font-family-cute font-bold text-on-surface/90 truncate">
+                    Bin
+                  </h3>
+<span class="bg-surface-variant text-outline text-[10px] font-semibold px-1.5 py-0.2 rounded-full">Bạn cùng lớp</span>
+</div>
+<p class="font-label-sm text-label-sm text-outline truncate">@bin</p>
+</div>
+</div>
+<!-- CHILD GATED LOCK PILL: Pending Parent Approval -->
+<div class="self-start sm:self-center">
+<div class="inline-flex items-center gap-1.5 bg-tertiary-container/15 text-tertiary-fixed-dim border border-tertiary-container/30 px-3 py-1.5 rounded-full shadow-sm text-left">
+<span class="material-symbols-outlined text-sm animate-spin" data-icon="hourglass_top" style="animation-duration: 4s;">hourglass_top</span>
+<span class="font-label-sm text-[11px] font-bold font-family-cute whitespace-nowrap">
+                  Đang chờ ba mẹ duyệt
+                </span>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Parent Tip Callout -->
+<section class="bg-surface-container/50 border border-outline-variant/20 rounded-2xl p-3 flex items-start gap-2.5 mt-0.5">
+<div class="text-tertiary-container text-lg leading-none shrink-0 mt-0.5">💡</div>
+<p class="font-label-sm text-[12px] text-on-surface-variant leading-relaxed">
+          Muốn thêm bạn mới? Hãy nhờ ba hoặc mẹ mở app quét mã QR an toàn trên thiết bị của bạn nhé!
+        </p>
+</section>
+</main>
+<!-- Bottom Floating / Docked CTA Area with Safety Footer -->
+<div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto px-4 pb-6 pt-3 bg-gradient-to-t from-surface via-surface/95 to-transparent backdrop-blur-md z-40 flex flex-col items-center gap-2">
+<!-- Main Action Pill CTA Button -->
+<button class="w-full h-13 py-3.5 px-6 rounded-full bg-primary-container text-on-primary-container font-family-cute font-extrabold text-body-lg flex items-center justify-center gap-2.5 shadow-lg shadow-sky-500/20 active:scale-[0.98] hover:brightness-105 transition-all focus:outline-none" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="forum" style="font-variation-settings: 'FILL' 1;">forum</span>
+<span>Bắt đầu trò chuyện (2)</span>
+</button>
+<!-- Mandatory Footer Security Caption -->
+<div class="flex items-center justify-center gap-1.5 text-outline text-label-sm text-[11px] font-medium tracking-tight">
+<span class="material-symbols-outlined text-xs text-primary-container" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span>Tin nhắn được mã hoá an toàn cho cả gia đình</span>
+</div>
+</div>
+</div>
+</body></html>

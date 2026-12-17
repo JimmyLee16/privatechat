@@ -1,0 +1,29 @@
+Pack: Impact Sounds
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/impact-sounds
+Download date: 2026-12-09
+
+Pack: Interface Sounds
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/interface-sounds
+Download date: 2026-12-09
+
+Pack: RPG Audio (slash and pickup)
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/rpg-audio
+Download date: 2026-12-09
+
+Pack: Sci-fi Sounds (explosion)
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/sci-fi-sounds
+Download date: 2026-12-09
+
+Pack: Space Shooter Remastered (lose sound)
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/space-shooter-remastered
+Download date: 2026-12-09

@@ -1,0 +1,11 @@
+Pack: Background Elements
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/background-elements
+Download date: 2026-12-09
+
+Pack: Space Shooter Remastered (star sprite)
+Author: Kenney (kenney.nl)
+License: CC0 1.0 Universal
+Source: https://kenney.nl/assets/space-shooter-remastered
+Download date: 2026-12-09

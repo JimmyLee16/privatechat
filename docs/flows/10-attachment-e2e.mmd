@@ -1,0 +1,16 @@
+%%{init: {'theme':'base','themeVariables':{
+'actorBkg':'#a5d8ff','actorBorder':'#4a9eed','actorTextColor':'#0b1526','actorLineColor':'#8b5cf6',
+'signalColor':'#4a9eed','signalTextColor':'#1a1a2e','noteBkg':'#fff3bf','noteBorder':'#f08c00',
+'noteTextColor':'#331a00','activationBkg':'#c3fae8','activationBorder':'#0ca678',
+'loopTextColor':'#8b5cf6','labelTextColor':'#1a1a2e','sequenceNumberColor':'#fff'}}}%%
+sequenceDiagram
+    participant S as Sender
+    participant ST as Storage bucket 'attachments'
+    participant R as Receiver
+    S->>S: fileKey = AES-GCM-256 mới<br/>ct = encrypt(fileBytes, fileKey)
+    S->>ST: PUT conv/{convId}/{uuid} — ciphertext blob
+    S->>S: payload.file = {path,name,mime,size,key,iv}<br/>→ encryptMessage(senderKey) → outbox → insert
+    R->>R: decrypt msg → lấy file.key + path
+    R->>ST: GET blob (SW CacheFirst pc-attachment-blobs)
+    ST-->>R: ciphertext blob
+    R->>R: decrypt(fileKey, iv) → objectURL → render/tải
