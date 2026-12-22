@@ -22,6 +22,7 @@ import {
   toBytes,
   utf8ToBytes,
 } from "./encoding";
+import { aesGcmOpen, aesGcmSeal } from "./providers";
 
 // Contract: monitor/data layer import getSenderKey từ "@/lib/crypto/message".
 export { getSenderKey } from "./sender-key";
@@ -253,19 +254,12 @@ export async function encryptMessage(
 ): Promise<EncryptedMessage> {
   const iv = randomBytes(12);
   const body = utf8ToBytes(JSON.stringify(normalizePayload(payload)));
-  const ct = new Uint8Array(
-    await crypto.subtle.encrypt(
-      context
-        ? {
-            name: "AES-GCM",
-            iv: iv as BufferSource,
-            additionalData: aadBytes(context) as BufferSource,
-          }
-        : { name: "AES-GCM", iv: iv as BufferSource },
-      senderKey,
-      body as BufferSource,
-    ),
-  );
+  const ct = await aesGcmSeal({
+    key: senderKey,
+    nonce: iv,
+    plaintext: body,
+    aad: context ? aadBytes(context) : undefined,
+  });
   if (!context) {
     return {
       ciphertext: bytesToBase64Url(ct),
@@ -320,17 +314,12 @@ export async function decryptMessage(
     throw new Error("decryptMessage: v2 thiếu AAD context");
   }
   const encrypted = isV2 ? ctBytes.subarray(V2_MAGIC.length) : ctBytes;
-  const pt = await crypto.subtle.decrypt(
-    isV2
-      ? {
-          name: "AES-GCM",
-          iv: ivBytes as BufferSource,
-          additionalData: aadBytes(context!) as BufferSource,
-        }
-      : { name: "AES-GCM", iv: ivBytes as BufferSource },
-    senderKey,
-    encrypted as BufferSource,
-  );
+  const pt = await aesGcmOpen({
+    key: senderKey,
+    nonce: ivBytes,
+    ciphertext: encrypted,
+    aad: isV2 ? aadBytes(context!) : undefined,
+  });
   return validateMessagePayload(JSON.parse(bytesToUtf8(pt)) as unknown);
 }
 

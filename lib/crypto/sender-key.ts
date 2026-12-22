@@ -17,6 +17,11 @@ import {
 } from "./encoding";
 import { publicKeyFingerprint, type IdentityPublicJwk } from "./identity";
 import {
+  exportAesGcmKeyRaw,
+  generateAesGcmKey,
+  importAesGcmKey,
+} from "./providers";
+import {
   assertPeerSendTrusted,
   canBackfillWithPeerPin,
   observePeerPublicKey,
@@ -57,16 +62,16 @@ export interface AudienceMember {
 
 /** Sender key mới — extractable vì owner phải wrap cho audience. Memory only. */
 export async function generateSenderKey(): Promise<CryptoKey> {
-  return crypto.subtle.generateKey(
-    { name: "AES-GCM", length: 256 },
-    true, // extractable — cần export raw để wrap; key sống chỉ trong memory
-    ["encrypt", "decrypt"],
-  );
+  // extractable — cần export raw để wrap; key sống chỉ trong memory
+  return generateAesGcmKey({
+    extractable: true,
+    usages: ["encrypt", "decrypt"],
+  });
 }
 
 /** Raw 32B của sender key — input cho wrapKey(). Chỉ gọi với key mình sở hữu. */
 export async function exportSenderKey(key: CryptoKey): Promise<Uint8Array> {
-  return new Uint8Array(await crypto.subtle.exportKey("raw", key));
+  return exportAesGcmKeyRaw(key);
 }
 
 /** Raw → CryptoKey (non-extractable cho phía audience — không cần re-wrap). */
@@ -74,13 +79,11 @@ export async function importSenderKey(
   raw: Uint8Array | ArrayBuffer,
 ): Promise<CryptoKey> {
   const bytes = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
-  return crypto.subtle.importKey(
-    "raw",
-    bytes as BufferSource,
-    { name: "AES-GCM" },
-    false,
-    ["encrypt", "decrypt"],
-  );
+  return importAesGcmKey({
+    raw: bytes,
+    extractable: false,
+    usages: ["encrypt", "decrypt"],
+  });
 }
 
 // ---------- wrap cho audience ----------

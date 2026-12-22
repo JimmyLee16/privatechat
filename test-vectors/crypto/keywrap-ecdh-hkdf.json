@@ -1,0 +1,15 @@
+{
+  "vector": "TV-LEGACY-KEYWRAP",
+  "description": "P-256 ECDH(owner_priv, audience_pub) → HKDF-SHA256(salt=utf8(conv), info='senderkey-v1') → AES-GCM-256 KEK wrap sender key raw 32B. Keys nằm trong keys.json (owner/audience).",
+  "conv_id": "44444444-4444-4444-8444-444444444444",
+  "hkdf_info": "senderkey-v1",
+  "key_version": 1,
+  "plaintext_key_base64url": "UUfy8vz_QVXSgIDHH6zzfYrLi_3DfMUY0BQbP1V_6Q0",
+  "iv_base64url": "9hsAMNaTbJH6lNoD",
+  "wrapped_key_base64url": "5AEmAtQK9W_WZC6axzW8nO4-m3bXk5lL_-hWgiuE79CMBIDkoHqwYzI0YR38lsAt",
+  "notes": [
+    "unwrapKey(audience_priv, owner_pub, wrapped, iv, conv) → plaintext_key",
+    "sai conv_id hoặc sai info → reject (HKDF khác KEK)",
+    "ECDH đối xứng: owner wrap bằng priv mình + pub audience; audience unwrap bằng priv mình + pub owner"
+  ]
+}

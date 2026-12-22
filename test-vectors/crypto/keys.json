@@ -1,0 +1,34 @@
+{
+  "$schema_note": "TEST-ONLY frozen key material cho legacy crypto vectors (M0-PR2). Mọi giá trị random một lần rồi freeze — KHÔNG phải secret production, không dùng ngoài test.",
+  "owner": {
+    "_comment": "TEST-ONLY P-256 identity (owner) — random một lần, frozen. Không phải key production.",
+    "pkcs8_base64url": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5C97UT0JqjMg8Wcbo93O9CFvkVUIllUqxLxWkUq3PdOhRANCAAQfXqr6sPCF0q00GR-LZBTIiUksxdgF1WFXrxT8x4IHVRosIxAt97tjx8AcltZ3hMcZ-bCtNGXK7upbSZCaX0OX",
+    "public_jwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "H16q-rDwhdKtNBkfi2QUyIlJLMXYBdVhV68U_MeCB1U",
+      "y": "GiwjEC33u2PHwByW1neExxn5sK00Zcru6ltJkJpfQ5c",
+      "ext": true,
+      "key_ops": []
+    }
+  },
+  "audience": {
+    "_comment": "TEST-ONLY P-256 identity (audience) — random một lần, frozen. Không phải key production.",
+    "pkcs8_base64url": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgZywNGyxJoxeawSFCjP7lGpFWmKDp7lQdWOZQh5u1HJKhRANCAARr-MmiQ3KG1Dev_6pN8gTCQwCARrPmzHV17kjecebgcuqBMFfBfCiFvzIt6hZlkQ1WI139hG5RjRzBypknPGdD",
+    "public_jwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "a_jJokNyhtQ3r_-qTfIEwkMAgEaz5sx1de5I3nHm4HI",
+      "y": "6oEwV8F8KIW_Mi3qFmWRDVYjXf2EblGNHMHKmSc8Z0M",
+      "ext": true,
+      "key_ops": []
+    }
+  },
+  "sender_key_raw_base64url": "UUfy8vz_QVXSgIDHH6zzfYrLi_3DfMUY0BQbP1V_6Q0",
+  "backup_kek": {
+    "prf_output_hex": "c1f43739f2076a72e9962ba8cb7a6d0c637b79d5476835e2b8c387f1f4fb4f04",
+    "passphrase": "test-only-passphrase-đừng-dùng-thật",
+    "pbkdf2_salt_hex": "a10c6d1925e1af225de682a78f8f262b4d2465b2540dd08180aa772e7908fbfc",
+    "pbkdf2_iterations": 600000
+  }
+}

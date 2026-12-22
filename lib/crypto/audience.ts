@@ -8,6 +8,12 @@
 
 import { randomBytes, utf8ToBytes } from "./encoding";
 import { importPublicKeyJwk, type IdentityPublicJwk } from "./identity";
+import {
+  aesGcmOpen,
+  aesGcmSeal,
+  ecdhP256DeriveBits,
+  hkdfSha256DeriveAesGcmKey,
+} from "./providers";
 
 const HKDF_INFO_SENDER_KEY = "senderkey-v1";
 const WRAP_IV_BYTES = 12;
@@ -36,30 +42,14 @@ export async function derivePairwiseKek(
   info: string = HKDF_INFO_SENDER_KEY,
 ): Promise<CryptoKey> {
   const peerPub = await ensurePublicKey(peerPublicKey);
-  const sharedBits = await crypto.subtle.deriveBits(
-    { name: "ECDH", public: peerPub },
-    myPrivateKey,
-    256,
-  );
-  const hkdfKey = await crypto.subtle.importKey(
-    "raw",
-    sharedBits,
-    "HKDF",
-    false,
-    ["deriveKey"],
-  );
-  return crypto.subtle.deriveKey(
-    {
-      name: "HKDF",
-      hash: "SHA-256",
-      salt: utf8ToBytes(convId) as BufferSource,
-      info: utf8ToBytes(info) as BufferSource,
-    },
-    hkdfKey,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"],
-  );
+  const sharedBits = await ecdhP256DeriveBits(myPrivateKey, peerPub);
+  return hkdfSha256DeriveAesGcmKey({
+    ikm: sharedBits,
+    salt: utf8ToBytes(convId),
+    info: utf8ToBytes(info),
+    extractable: false,
+    usages: ["encrypt", "decrypt"],
+  });
 }
 
 /**
@@ -82,12 +72,8 @@ export async function wrapKey(
   const iv = randomBytes(WRAP_IV_BYTES);
   const data =
     keyToWrap instanceof Uint8Array ? keyToWrap : new Uint8Array(keyToWrap);
-  const ct = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: iv as BufferSource },
-    kek,
-    data as BufferSource,
-  );
-  return { wrappedKey: new Uint8Array(ct), iv };
+  const ct = await aesGcmSeal({ key: kek, nonce: iv, plaintext: data });
+  return { wrappedKey: ct, iv };
 }
 
 /** Ngược của wrapKey — phía audience (my=audience, peer=owner). */
@@ -108,10 +94,5 @@ export async function unwrapKey(
   const ct =
     wrappedKey instanceof Uint8Array ? wrappedKey : new Uint8Array(wrappedKey);
   const ivB = iv instanceof Uint8Array ? iv : new Uint8Array(iv);
-  const pt = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: ivB as BufferSource },
-    kek,
-    ct as BufferSource,
-  );
-  return new Uint8Array(pt);
+  return aesGcmOpen({ key: kek, nonce: ivB, ciphertext: ct });
 }

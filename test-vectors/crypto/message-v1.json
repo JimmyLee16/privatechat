@@ -1,0 +1,15 @@
+{
+  "vector": "TV-LEGACY-MSG-V1",
+  "description": "v1 raw AES-GCM message: ciphertext bytea = AES-GCM(senderKey, JSON payload), không magic prefix, không AAD. Roundtrip + tamper reject.",
+  "plaintext_payload": {
+    "text": "Xin chào — vector test v1 ❄"
+  },
+  "plaintext_utf8_hex": "7b2274657874223a2258696e206368c3a06f20e2809420766563746f72207465737420763120e29d84227d",
+  "iv_base64url": "3mfvke5oRoewfxyF",
+  "ciphertext_base64url": "oC_feSeScIvlc_YpcOesSA2SjA2of4CwwF7RCVUyWiqfYdD5fw69t_QN3394GM4rA1udOI_8aMgEEIc",
+  "notes": [
+    "decrypt phải trả đúng plaintext_payload",
+    "flip bất kỳ byte ciphertext nào → AES-GCM reject",
+    "ciphertext KHÔNG bắt đầu bằng 'PCMSG02\\0'"
+  ]
+}
