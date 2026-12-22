@@ -10,10 +10,9 @@
 //   TV-LEGACY-MSG-V2   v2 PCMSG02\0 + AAD roundtrip + wrong-context reject
 //   TV-LEGACY-KEYWRAP  ECDH-P256/HKDF wrap/unwrap fixed vector + wrong conv/info
 //   TV-LEGACY-BACKUP   backup blob v1/v2 parse, KeyMismatchError, wrapped roundtrip
+//   TV-ENVELOPE-V3-MSG strict PCENV03 golden vector, AEAD/context binding, parser rejects
 //
 // TODO (các PR sau — xem test-vectors/crypto/README.md):
-//   - M0-PR3: byte-for-byte provider compatibility (provider refactor chưa có)
-//   - M0-PR4: envelope v3 golden vectors + strict parser (chưa implement)
 //   - Parser dispatch v1/v2/v3 thống nhất chưa tồn tại trong production code
 
 import assert from "node:assert";
@@ -42,9 +41,20 @@ import {
 import {
   base64UrlToBytes,
   bytesToBase64Url,
+  bytesToUtf8,
   hexToBytes,
   utf8ToBytes,
 } from "../lib/crypto/encoding";
+import {
+  buildCanonicalHeaderV3,
+  buildEnvelopeV3Aad,
+  buildMessageContextLinesV3,
+  encodeEnvelopeV3,
+  openEnvelopeV3,
+  parseCanonicalHeaderV3,
+  parseEnvelopeV3,
+  sealEnvelopeV3,
+} from "../lib/crypto/envelope-v3";
 
 const VECTORS_DIR = join(__dirname, "..", "test-vectors", "crypto");
 
@@ -391,16 +401,207 @@ async function main() {
     await mustReject(() => unwrapWithKek(wrongKek, blob, iv));
   });
 
+  // ── TV-ENVELOPE-V3-MSG ─────────────────────────────────────────────────
+  console.log("\nTV-ENVELOPE-V3-MSG — PCENV03\\0 strict golden vector");
+  const ev3 = loadFixture("envelope-v3.json");
+  const ev3Bytes = b64u(ev3.envelope_base64url);
+  const ev3Context = buildMessageContextLinesV3(ev3.inputs.context);
+  const draft = { allowDraftForTest: true } as const;
+
+  await check("v3 context lines khớp exact frozen bytes/text", () => {
+    assert.equal(ev3Context, ev3.context_lines);
+    assert.equal(
+      bytesToBase64Url(utf8ToBytes(ev3Context)),
+      bytesToBase64Url(hexToBytes(ev3.context_lines_utf8_hex)),
+    );
+  });
+  await check("v3 strict parse suite/header/nonce/ciphertext đúng", () => {
+    const parsed = parseEnvelopeV3(ev3Bytes, draft);
+    assert.equal(parsed.suite.id, ev3.inputs.suite);
+    assert.equal(parsed.headerCanonical, ev3.header_canonical);
+    assert.equal(bytesToBase64Url(parsed.nonce), ev3.inputs.nonce_base64url);
+    assert.equal(
+      bytesToBase64Url(parsed.ciphertext),
+      ev3.ciphertext_body_base64url,
+    );
+    assert.equal(bytesToBase64Url(parsed.prefix), ev3.envelope_prefix_base64url);
+  });
+  await check("v3 AAD frozen exact bytes", () => {
+    const parsed = parseEnvelopeV3(ev3Bytes, draft);
+    const aad = buildEnvelopeV3Aad(parsed.prefix, ev3Context);
+    assert.equal(bytesToBase64Url(aad), ev3.aad_base64url);
+  });
+  await check("v3 seal exact golden envelope bytes", async () => {
+    const sealed = await sealEnvelopeV3(
+      {
+        header: { kind: "msg", suite: ev3.inputs.suite },
+        key: senderRaw,
+        nonce: b64u(ev3.inputs.nonce_base64url),
+        plaintext: utf8ToBytes(ev3.inputs.plaintext_utf8),
+        contextLines: ev3Context,
+      },
+      draft,
+    );
+    assert.equal(bytesToBase64Url(sealed.envelope), ev3.envelope_base64url);
+    assert.equal(sealed.headerCanonical, ev3.header_canonical);
+  });
+  await check("v3 open frozen envelope đúng plaintext + external iv", async () => {
+    const opened = await openEnvelopeV3(
+      {
+        envelope: ev3Bytes,
+        key: senderRaw,
+        contextLines: ev3Context,
+        expectedIv: b64u(ev3.iv_base64url),
+      },
+      draft,
+    );
+    assert.equal(bytesToUtf8(opened.plaintext), ev3.inputs.plaintext_utf8);
+  });
+  await check("v3 draft suite production default fail-closed", async () => {
+    await mustReject(async () => {
+      parseEnvelopeV3(ev3Bytes);
+    });
+  });
+  await check("v3 external iv mismatch → reject", async () => {
+    const wrongIv = b64u(ev3.iv_base64url);
+    wrongIv[0] ^= 0x01;
+    await mustReject(() =>
+      openEnvelopeV3(
+        {
+          envelope: ev3Bytes,
+          key: senderRaw,
+          contextLines: ev3Context,
+          expectedIv: wrongIv,
+        },
+        draft,
+      ),
+    );
+  });
+  await check("v3 wrong context → AEAD reject", async () => {
+    const wrongContext = ev3Context.replace("type=text", "type=file");
+    await mustReject(() =>
+      openEnvelopeV3(
+        { envelope: ev3Bytes, key: senderRaw, contextLines: wrongContext },
+        draft,
+      ),
+    );
+  });
+  await check("v3 tampered ciphertext/tag → AEAD reject", async () => {
+    const tampered = new Uint8Array(ev3Bytes);
+    tampered[tampered.length - 1] ^= 0x01;
+    await mustReject(() =>
+      openEnvelopeV3(
+        { envelope: tampered, key: senderRaw, contextLines: ev3Context },
+        draft,
+      ),
+    );
+  });
+  await check("v3 tampered header byte → reject", async () => {
+    const tampered = new Uint8Array(ev3Bytes);
+    tampered[20] ^= 0x01; // nằm trong canonical header JSON
+    await mustReject(() =>
+      openEnvelopeV3(
+        { envelope: tampered, key: senderRaw, contextLines: ev3Context },
+        draft,
+      ),
+    );
+  });
+  await check("v3 bad magic/truncated tag → strict parser reject", async () => {
+    const badMagic = new Uint8Array(ev3Bytes);
+    badMagic[0] ^= 0x01;
+    await mustReject(async () => {
+      parseEnvelopeV3(badMagic, draft);
+    });
+    const truncatedTagLength =
+      12 + ev3.header_len_bytes + 12 + Math.max(0, 16 - 1);
+    await mustReject(async () => {
+      parseEnvelopeV3(ev3Bytes.slice(0, truncatedTagLength), draft);
+    });
+  });
+  await check("v3 oversized header_len → reject", async () => {
+    const oversized = new Uint8Array(ev3Bytes);
+    oversized[10] = 0x10;
+    oversized[11] = 0x01; // 4097 > ENVELOPE_V3_MAX_HEADER_BYTES
+    await mustReject(async () => {
+      parseEnvelopeV3(oversized, draft);
+    });
+  });
+  await check("v3 duplicate/noncanonical/whitespace header → reject", async () => {
+    const duplicate =
+      '{"dem":"AES-256-GCM","dem":"AES-256-GCM","kind":"msg","suite":"PC-C2P","v":3}';
+    const wrongOrder =
+      '{"kind":"msg","dem":"AES-256-GCM","suite":"PC-C2P","v":3}';
+    const whitespace =
+      '{ "dem":"AES-256-GCM","kind":"msg","suite":"PC-C2P","v":3}';
+    for (const source of [duplicate, wrongOrder, whitespace]) {
+      await mustReject(async () => {
+        parseCanonicalHeaderV3(source, draft);
+      });
+    }
+  });
+  await check("v3 unknown/wrong-type header field → reject", async () => {
+    const unknownField =
+      '{"dem":"AES-256-GCM","kind":"msg","suite":"PC-C2P","v":3,"zzz":"x"}';
+    const wrongType =
+      '{"dem":"AES-256-GCM","kind":"msg","suite":"PC-C2P","v":"3"}';
+    for (const source of [unknownField, wrongType]) {
+      await mustReject(async () => {
+        parseCanonicalHeaderV3(source, draft);
+      });
+    }
+  });
+  await check("v3 unknown numeric suite → reject", async () => {
+    const unknown = new Uint8Array(ev3Bytes);
+    unknown[8] = 0xff;
+    unknown[9] = 0xff;
+    await mustReject(async () => {
+      parseEnvelopeV3(unknown, draft);
+    });
+  });
+  await check("v3 numeric/string suite mismatch → reject", async () => {
+    const mismatch = new Uint8Array(ev3Bytes);
+    mismatch[8] = 0x00;
+    mismatch[9] = 0x03; // PC-C2X numeric, header vẫn PC-C2P
+    await mustReject(async () => {
+      parseEnvelopeV3(mismatch, draft);
+    });
+  });
+  await check("v3 nonce length mismatch khi encode → reject", async () => {
+    await mustReject(async () => {
+      encodeEnvelopeV3(
+        {
+          header: { kind: "msg", suite: ev3.inputs.suite },
+          nonce: new Uint8Array(11),
+          ciphertext: new Uint8Array(16),
+        },
+        draft,
+      );
+    });
+  });
+  await check("v3 keywrap canonical header schema roundtrip", () => {
+    const canonical = buildCanonicalHeaderV3(
+      { kind: "keywrap", suite: ev3.inputs.suite, recipient: "k1_test" },
+      draft,
+    );
+    assert.equal(
+      canonical,
+      '{"artifact":"","dem":"AES-256-GCM","kem":"ECDH-P256","kind":"keywrap","recipient":"k1_test","suite":"PC-C2P","v":3}',
+    );
+    assert.equal(parseCanonicalHeaderV3(canonical, draft).kind, "keywrap");
+  });
+  await check("v3 uppercase/noncanonical UUID trong context → reject", async () => {
+    await mustReject(async () => {
+      buildMessageContextLinesV3({
+        ...ev3.inputs.context,
+        conv: `a${ev3.inputs.context.conv.slice(1)}`.toUpperCase(),
+      });
+    });
+  });
+
   // ── Skeleton/TODO sections (các PR sau trong roadmap) ────────────────────
   console.log("\nSkeleton/TODO — chưa implement, không tính pass/fail:");
   console.log(
-    "  … envelope v3 (PCENV03\\0) golden vectors — TODO M0-PR4 (docs/rfc/006 §7)",
-  );
-  console.log(
-    "  … parser dispatch v1/v2/v3 thống nhất — TODO M0-PR2+/M0-PR4 (hiện chưa có module parser production)",
-  );
-  console.log(
-    "  … byte-for-byte provider compatibility — TODO M0-PR3 (provider refactor)",
+    "  … parser dispatch v1/v2/v3 thống nhất — TODO PR sau (production read path chưa wire envelope v3)",
   );
   console.log(
     "  … PC-C1 registry/vector cross-check — TODO PR sau (registry runtime đã có ở lib/crypto/suites)",

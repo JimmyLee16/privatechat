@@ -1,0 +1,43 @@
+{
+  "vector": "TV-ENVELOPE-V3-MSG",
+  "test_only": true,
+  "description": "Envelope v3 msg golden vector: PCENV03\\0 + strict canonical JSON header + 12-byte nonce + AES-256-GCM ciphertext/tag. AAD binds domain, full raw envelope prefix, and msg context lines.",
+  "generation": {
+    "generated_by": "test-vectors/crypto/generate-envelope-v3-vector.mjs",
+    "independence_note": "Generated directly with WebCrypto and manual byte concatenation; lib/crypto/envelope-v3.ts was not imported or trusted.",
+    "warning": "Frozen regression bytes. Do not regenerate/edit unless a reviewed re-freeze decision is made. All key material is TEST-ONLY."
+  },
+  "inputs": {
+    "suite": "PC-C2P",
+    "suite_numeric_id": 2,
+    "suite_numeric_hex": "0x0002",
+    "sender_key_ref": "keys.json:sender_key_raw_base64url",
+    "nonce_base64url": "AAECAwQFBgcICQoL",
+    "plaintext_utf8": "{\"text\":\"Xin chào — envelope v3 ❄\",\"reply_to\":null}",
+    "plaintext_base64url": "eyJ0ZXh0IjoiWGluIGNow6BvIOKAlCBlbnZlbG9wZSB2MyDinYQiLCJyZXBseV90byI6bnVsbH0",
+    "context": {
+      "conv": "11111111-1111-4111-8111-111111111111",
+      "msg": "22222222-2222-4222-8222-222222222222",
+      "sender": "33333333-3333-4333-8333-333333333333",
+      "key_version": 1,
+      "type": "text"
+    }
+  },
+  "header_canonical": "{\"dem\":\"AES-256-GCM\",\"kind\":\"msg\",\"suite\":\"PC-C2P\",\"v\":3}",
+  "header_len_bytes": 57,
+  "header_utf8_hex": "7b2264656d223a224145532d3235362d47434d222c226b696e64223a226d7367222c227375697465223a2250432d433250222c2276223a337d",
+  "context_lines": "privatechat/aad-context/msg/v3\nconv=11111111-1111-4111-8111-111111111111\nmsg=22222222-2222-4222-8222-222222222222\nsender=33333333-3333-4333-8333-333333333333\nkey_version=1\ntype=text",
+  "context_lines_utf8_hex": "70726976617465636861742f6161642d636f6e746578742f6d73672f76330a636f6e763d31313131313131312d313131312d343131312d383131312d3131313131313131313131310a6d73673d32323232323232322d323232322d343232322d383232322d3232323232323232323232320a73656e6465723d33333333333333332d333333332d343333332d383333332d3333333333333333333333330a6b65795f76657273696f6e3d310a747970653d74657874",
+  "aad_base64url": "cHJpdmF0ZWNoYXQvZW52ZWxvcGUtdjMAUENFTlYwMwAAAgA5eyJkZW0iOiJBRVMtMjU2LUdDTSIsImtpbmQiOiJtc2ciLCJzdWl0ZSI6IlBDLUMyUCIsInYiOjN9AAECAwQFBgcICQoLcHJpdmF0ZWNoYXQvYWFkLWNvbnRleHQvbXNnL3YzCmNvbnY9MTExMTExMTEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExCm1zZz0yMjIyMjIyMi0yMjIyLTQyMjItODIyMi0yMjIyMjIyMjIyMjIKc2VuZGVyPTMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMwprZXlfdmVyc2lvbj0xCnR5cGU9dGV4dA",
+  "envelope_prefix_base64url": "UENFTlYwMwAAAgA5eyJkZW0iOiJBRVMtMjU2LUdDTSIsImtpbmQiOiJtc2ciLCJzdWl0ZSI6IlBDLUMyUCIsInYiOjN9AAECAwQFBgcICQoL",
+  "iv_base64url": "AAECAwQFBgcICQoL",
+  "ciphertext_body_base64url": "-A-SGegiEyAUPzx8cXkYSGmeoGwNxchRrI-mQSHT4DZTRqYFF_M4MvtRjn3hlNdhmeoGH_pYlwyrTwzWqBwnwVUPDegsJNXR",
+  "envelope_base64url": "UENFTlYwMwAAAgA5eyJkZW0iOiJBRVMtMjU2LUdDTSIsImtpbmQiOiJtc2ciLCJzdWl0ZSI6IlBDLUMyUCIsInYiOjN9AAECAwQFBgcICQoL-A-SGegiEyAUPzx8cXkYSGmeoGwNxchRrI-mQSHT4DZTRqYFF_M4MvtRjn3hlNdhmeoGH_pYlwyrTwzWqBwnwVUPDegsJNXR",
+  "envelope_len_bytes": 153,
+  "notes": [
+    "TEST-ONLY: sender key comes from keys.json frozen test material; no production secret is present.",
+    "iv_base64url is the external DB iv copy and must byte-match the nonce inside the envelope.",
+    "context_lines are LF-joined with no trailing LF; exact bytes are frozen in context_lines_utf8_hex.",
+    "Expected negative checks: wrong external iv, wrong context, bit-flipped header/ciphertext/tag, noncanonical or duplicate-key or unknown-field header, numeric/string suite mismatch, unknown suite, truncated prefix/header/nonce/tag all reject."
+  ]
+}

@@ -1,7 +1,7 @@
-# test-vectors/crypto — frozen legacy crypto vectors (M0-PR2)
+# test-vectors/crypto — frozen crypto vectors (M0-PR2/M0-PR4)
 
-Frozen test vectors cho legacy crypto v1/v2 theo roadmap
-`docs/rfc/001-implementation-roadmap.md` §3 (M0-PR2) và yêu cầu vector tại
+Frozen test vectors cho legacy crypto v1/v2 và envelope v3 theo roadmap
+`docs/rfc/001-implementation-roadmap.md` §3 (M0-PR2/M0-PR4) và yêu cầu vector tại
 `docs/rfc/006-crypto-agility-pq.md` §13.1 (mục 1 — Legacy frozen vectors) +
 `docs/rfc/003-forward-secrecy.md` §17.2 (TV-MIG-001, taxonomy chung).
 
@@ -23,8 +23,9 @@ Frozen test vectors cho legacy crypto v1/v2 theo roadmap
    (`*_base64url` / `*_hex`). File kết thúc newline.
 5. Mỗi fixture có `vector` (ID dạng `TV-…`), `description`, `notes` liệt kê
    invariant phải kiểm. Smoke runner là source of truth cho check thực thi.
-6. `generate-fixtures.mjs` là tool sinh fixture ban đầu — **không chạy trong
-   verify flow**. Chạy lại = re-freeze (xem rule 1).
+6. `generate-fixtures.mjs` và `generate-envelope-v3-vector.mjs` là tool sinh
+   fixture ban đầu — **không chạy trong verify flow**. Chạy lại = re-freeze
+   (xem rule 1).
 
 ## Files
 
@@ -35,16 +36,23 @@ Frozen test vectors cho legacy crypto v1/v2 theo roadmap
 | `message-v2.json` | `TV-LEGACY-MSG-V2` | v2 `PCMSG02\0` envelope + AAD canonical. Roundtrip + wrong conv/msg/sender/key_version/type reject + missing-context reject |
 | `keywrap-ecdh-hkdf.json` | `TV-LEGACY-KEYWRAP` | P-256 ECDH → HKDF-SHA256(salt=conv, info=`senderkey-v1`) → AES-GCM KEK wrap/unwrap sender key. Fixed frozen wrapped row |
 | `backup-blob.json` | `TV-LEGACY-BACKUP` | Backup plaintext v1 (raw pkcs8) / v2 (JSON `{v:2,priv,pub}`) parse, pub-mismatch → `KeyMismatchError`, malformed reject, wrapped blob roundtrip qua PRF-KEK và PBKDF2-KEK |
+| `envelope-v3.json` | `TV-ENVELOPE-V3-MSG` | `PCENV03\0` strict canonical header + nonce + AES-256-GCM body. Exact golden bytes, AAD/context binding, strict parser rejects malformed/tampered/unknown/mismatched suite |
 
 ## Chạy verify
 
 ```bash
-npx tsx scripts/smoke-crypto-vectors.ts
+npm run test:crypto
 ```
+
+Command này chạy cả frozen crypto vectors (`scripts/smoke-crypto-vectors.ts`)
+và immutable suite registry invariants (`scripts/smoke-crypto-suites.ts`). Nếu
+chỉ debug riêng legacy/envelope vectors, vẫn có thể chạy trực tiếp
+`npx tsx scripts/smoke-crypto-vectors.ts`.
 
 Runner load fixtures + exercise production functions trong `lib/crypto/`
 (encryptMessage/decryptMessage/wrapKey/unwrapKey/parseBackupIdentity/
-wrapWithKek/deriveKek…). In pass/fail từng check; không in key material.
+wrapWithKek/deriveKek…) và strict helpers trong `lib/crypto/envelope-v3.ts`.
+In pass/fail từng check; không in key material.
 
 ## Coverage map theo RFC006 §13.1 mục 1
 
@@ -52,13 +60,12 @@ wrapWithKek/deriveKek…). In pass/fail từng check; không in key material.
 - v2 `PCMSG02\0` roundtrip + wrong conv/msg/sender/version/type → `message-v2.json` ✅
 - backup blob v1 raw pkcs8 + v2 `{v,priv,pub}` parse/mismatch → `backup-blob.json` ✅
 - P-256 ECDH/HKDF wrap/unwrap cố định → `keywrap-ecdh-hkdf.json` ✅
+- envelope v3 strict framing/AEAD golden vector → `envelope-v3.json` ✅
 
-## TODO cho các PR sau (không thuộc M0-PR2)
+## TODO cho các PR sau
 
-- Envelope v3 golden vectors (`PCENV03\0`) — M0-PR4.
 - Parser dispatch v1/v2/v3 thống nhất — hiện smoke runner chỉ check shape
   thủ công, chưa có module parser production.
 - Registry snapshot vectors — M0-PR1 (suite registry).
-- Byte-for-byte provider compatibility — M0-PR3 (provider refactor).
 - Ratchet/X3DH/device-cert vectors (TV-X3DH/DR/CERT/ENV) — M2, theo
   `docs/rfc/003-forward-secrecy.md` §17.2.

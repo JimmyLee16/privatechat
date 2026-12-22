@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:crypto": "tsx scripts/smoke-crypto-vectors.ts && tsx scripts/smoke-crypto-suites.ts"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.0.0",
@@ -37,6 +38,7 @@
     "eslint-config-next": "^16.4.6",
     "serwist": "^9.5.12",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "overrides": {
