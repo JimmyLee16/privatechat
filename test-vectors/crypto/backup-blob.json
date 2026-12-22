@@ -1,0 +1,35 @@
+{
+  "vector": "TV-LEGACY-BACKUP",
+  "description": "Backup plaintext/blob shapes (identity.ts parseBackupIdentity + keystore.ts wrapWithKek). v1 = raw pkcs8 DER; v2 = JSON {v:2, priv, pub} utf8 bắt đầu 0x7B. Wrapped blobs dùng key material test-only trong keys.json.",
+  "v1": {
+    "description": "legacy raw pkcs8 — pub derive từ priv, legacy=true",
+    "plaintext_pkcs8_base64url": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5C97UT0JqjMg8Wcbo93O9CFvkVUIllUqxLxWkUq3PdOhRANCAAQfXqr6sPCF0q00GR-LZBTIiUksxdgF1WFXrxT8x4IHVRosIxAt97tjx8AcltZ3hMcZ-bCtNGXK7upbSZCaX0OX",
+    "expected_legacy": true,
+    "expected_pub_x": "H16q-rDwhdKtNBkfi2QUyIlJLMXYBdVhV68U_MeCB1U",
+    "expected_pub_y": "GiwjEC33u2PHwByW1neExxn5sK00Zcru6ltJkJpfQ5c"
+  },
+  "v2": {
+    "description": "JSON {v:2, priv, pub} — verify priv↔pub, legacy=false",
+    "plaintext_json": "{\"v\":2,\"priv\":\"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5C97UT0JqjMg8Wcbo93O9CFvkVUIllUqxLxWkUq3PdOhRANCAAQfXqr6sPCF0q00GR-LZBTIiUksxdgF1WFXrxT8x4IHVRosIxAt97tjx8AcltZ3hMcZ-bCtNGXK7upbSZCaX0OX\",\"pub\":{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"H16q-rDwhdKtNBkfi2QUyIlJLMXYBdVhV68U_MeCB1U\",\"y\":\"GiwjEC33u2PHwByW1neExxn5sK00Zcru6ltJkJpfQ5c\",\"ext\":true,\"key_ops\":[]}}",
+    "plaintext_utf8_hex": "7b2276223a322c2270726976223a224d494748416745414d424d4742797147534d34394167454743437147534d343941774548424730776177494241515167354339375554304a716a4d67385763626f39334f394346766b5655496c6c5571784c78576b55713350644f6852414e434141516658717236735043463071303047522d4c5a42544969556b737864674631574658727854387834494856526f73497841743937746a783841636c745a33684d635a2d6243744e47584b37757062535a436158304f58222c22707562223a7b226b7479223a224543222c22637276223a22502d323536222c2278223a22483136712d72447768644b744e426b666932515579496c4a4c4d585942645668563638555f4d6543423155222c2279223a224769776a454333337532504877427957316e654578786e35734b30305a637275366c744a6b4a7066513563222c22657874223a747275652c226b65795f6f7073223a5b5d7d7d",
+    "expected_legacy": false
+  },
+  "v2_mismatch": {
+    "description": "priv của owner nhưng pub của audience → parseBackupIdentity phải throw KeyMismatchError",
+    "plaintext_json": "{\"v\":2,\"priv\":\"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5C97UT0JqjMg8Wcbo93O9CFvkVUIllUqxLxWkUq3PdOhRANCAAQfXqr6sPCF0q00GR-LZBTIiUksxdgF1WFXrxT8x4IHVRosIxAt97tjx8AcltZ3hMcZ-bCtNGXK7upbSZCaX0OX\",\"pub\":{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"a_jJokNyhtQ3r_-qTfIEwkMAgEaz5sx1de5I3nHm4HI\",\"y\":\"6oEwV8F8KIW_Mi3qFmWRDVYjXf2EblGNHMHKmSc8Z0M\",\"ext\":true,\"key_ops\":[]}}"
+  },
+  "v2_malformed": {
+    "description": "JSON bắt đầu '{' nhưng thiếu field → throw malformed",
+    "plaintext_json": "{\"v\":2,\"priv\":\"\"}"
+  },
+  "wrapped_prf": {
+    "description": "wrapWithKek(deriveKekFromPrf(prf_output), v2 plaintext) — iv + blob frozen",
+    "iv_base64url": "M52FFWJ5GiqlByI3",
+    "blob_base64url": "s6b0DWWneOQaKzgPNCruMqfr6Rr2BqMGh7U-XSat_HE8iJ6LCi_tE6BarJVtcFW5g8xChUkPdnemEeoevCRGN4PDCORZn-FOAhg5yuQtl6P6jafWjeE31eeDm9qB1lEOYEKWaPql8BNs9kLTYwTQ-A6JZBaqzIwNUkS5bJapv36VDgTqe9Es8hztA-iuCo1_DJH-cCljtty1nap-kEGIiqF2luGllChYm_h0IjL7HPZDP3XuTA7EKm4vzEKAiWRJhrvqhRmCj-fpe8mub6HV3cwZBJ02n5VONZKJmqf4Dh-mOuQi3mrZKAo7neNKu7onU-TvDsOH3_YMhAk-Lvbaism3AicBep54Zw4oKgTLO6OxZMCfOmrTRqj6t44zOGVIN2JOkaaLti6CVX9giAoHAICC03wZ8Qyw7CT7xYSQsFK5Pd0WPbMYd4K4Fo3yRWs5UqGxnvoV28x0wO5j7HcegcgR3SrV6Zqt45zRgQQ6jNgIv1BBTYw"
+  },
+  "wrapped_passphrase": {
+    "description": "wrapWithKek(deriveKekFromPassphrase(passphrase, salt), v2 plaintext) — PBKDF2 600k iters SHA-256",
+    "iv_base64url": "_CVL60Qe6gtF9d1Z",
+    "blob_base64url": "Kg7eePzRHE7NC0JdB4AOGMym5tg-cyHDMJkPiqf7x4GRJlEU17_1B9llMd7av525TxWxAhV5LNSB_rxovQ-uRLYjVJ9ey-GJvpU65317mddAR3DaC7dNznMTM7pkmyKWfnvPD1aUPx2tmTxOpcQqMcFjoUXaJFBTljaFaEEQu5kp40kJSV18wiESSiaX2PcxmCPL4U2RcQMcRBX_8Nmf0Q5qvXBXfLLbNL3gkCbeYV6_sQkIk8EFbaHCStg08Y61g8EXFcWNOTvUgus-f9Ij3Iq3qKLUGFrz_E2F07tAg_Qu9JB5HEV3qTkUdELoaghrgc43-Go0Q_YtFoPy8-7_keEH2Hgoa8ycYqHCpRJI_Z_uTx3mgMKBNd43qv-JpXGBOvTqZVllYpxY4-2GZ-Qw_A0f4fBY6REidkKTW24fD04AR7QuoeE6AQhrj7fDitMUwoSDOtkrP7ZhBvCH4BIyjeX9jidzwvKSZ5R3jah9uHMEdO9RLyQ"
+  }
+}

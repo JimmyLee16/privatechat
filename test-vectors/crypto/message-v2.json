@@ -1,0 +1,59 @@
+{
+  "vector": "TV-LEGACY-MSG-V2",
+  "description": "v2 envelope: ciphertext = 'PCMSG02\\0' || AES-GCM(senderKey, JSON payload, AAD). AAD = utf8('privatechat/message-aad-v2\\n' + canonicalJson(context)) keys sorted.",
+  "aad_context": {
+    "conv": "11111111-1111-4111-8111-111111111111",
+    "msg": "22222222-2222-4222-8222-222222222222",
+    "sender": "33333333-3333-4333-8333-333333333333",
+    "key_version": 1,
+    "type": "text"
+  },
+  "aad_canonical_utf8_hex": "70726976617465636861742f6d6573736167652d6161642d76320a7b22636f6e76223a2231313131313131312d313131312d343131312d383131312d313131313131313131313131222c226b65795f76657273696f6e223a312c226d7367223a2232323232323232322d323232322d343232322d383232322d323232323232323232323232222c2273656e646572223a2233333333333333332d333333332d343333332d383333332d333333333333333333333333222c2274797065223a2274657874227d",
+  "plaintext_payload": {
+    "text": "Xin chào — vector test v2 ❄",
+    "reply_to": null
+  },
+  "iv_base64url": "BQpRwRFPFjVCuCm3",
+  "ciphertext_base64url": "UENNU0cwMgAI-mdCjQOiN4r5ghDIz8F55OMvINVzGnKLRfDUPLVw1DFxo39ErlL1eQjSTe53JOfZ_l4PKwR7qq3kbfPeREKiUkBXCZZlSskhq2Q",
+  "wrong_contexts": {
+    "conv": {
+      "conv": "99999999-9999-4999-8999-999999999999",
+      "msg": "22222222-2222-4222-8222-222222222222",
+      "sender": "33333333-3333-4333-8333-333333333333",
+      "key_version": 1,
+      "type": "text"
+    },
+    "msg": {
+      "conv": "11111111-1111-4111-8111-111111111111",
+      "msg": "99999999-9999-4999-8999-999999999999",
+      "sender": "33333333-3333-4333-8333-333333333333",
+      "key_version": 1,
+      "type": "text"
+    },
+    "sender": {
+      "conv": "11111111-1111-4111-8111-111111111111",
+      "msg": "22222222-2222-4222-8222-222222222222",
+      "sender": "99999999-9999-4999-8999-999999999999",
+      "key_version": 1,
+      "type": "text"
+    },
+    "key_version": {
+      "conv": "11111111-1111-4111-8111-111111111111",
+      "msg": "22222222-2222-4222-8222-222222222222",
+      "sender": "33333333-3333-4333-8333-333333333333",
+      "key_version": 2,
+      "type": "text"
+    },
+    "type": {
+      "conv": "11111111-1111-4111-8111-111111111111",
+      "msg": "22222222-2222-4222-8222-222222222222",
+      "sender": "33333333-3333-4333-8333-333333333333",
+      "key_version": 1,
+      "type": "game"
+    }
+  },
+  "notes": [
+    "decrypt với đúng aad_context → plaintext_payload",
+    "mọi wrong_contexts và thiếu context → reject"
+  ]
+}
