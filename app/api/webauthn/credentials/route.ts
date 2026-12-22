@@ -156,6 +156,7 @@ export async function DELETE(req: Request) {
       ok: true,
       remaining: result.remaining ?? 0,
       removed_backup: result.removed_backup,
+      removed_v3_backups: result.removed_v3_backups ?? 0,
       remaining_backups: result.remaining_backups ?? 0,
       has_passphrase_backup: result.has_passphrase_backup ?? false,
     });

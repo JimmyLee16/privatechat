@@ -119,6 +119,7 @@ export function DevicesSheet({
             // removed_backup — nhận cả hai cho chắc.
             revoked_wrapped_backup?: boolean;
             removed_backup?: boolean;
+            removed_v3_backups?: number;
             error?: string;
           }
         | undefined;
@@ -135,7 +136,11 @@ export function DevicesSheet({
       showToast("Đã thu hồi ✓");
       // Per-credential backup rows: cred vừa xoá có thể còn backup row gắn —
       // server xoá theo và báo cờ trong response.
-      if (data?.revoked_wrapped_backup || data?.removed_backup) {
+      if (
+        data?.revoked_wrapped_backup ||
+        data?.removed_backup ||
+        (data?.removed_v3_backups ?? 0) > 0
+      ) {
         showToast(
           "Bản sao lưu gắn thiết bị này đã xoá theo — các thiết bị khác không bị ảnh hưởng",
           "🗑️",

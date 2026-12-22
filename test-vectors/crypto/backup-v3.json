@@ -1,0 +1,82 @@
+{
+  "vector": "TV-BACKUP-V3",
+  "test_only": true,
+  "description": "Backup payload/envelope v3 golden vector: canonical pc-acct-v1 payload, PRF HKDF-SHA256 wrap and passphrase PBKDF2-SHA256 wrap, AES-256-GCM with line-based PCBACKUP03 AAD.",
+  "generation": {
+    "generated_by": "test-vectors/crypto/generate-backup-v3-vector.mjs",
+    "independence_note": "Generated directly with WebCrypto/manual canonicalization; lib/keys/backup-v3.ts was not imported or trusted.",
+    "warning": "TEST-ONLY random key material frozen for regression tests. Never use in production. Re-running is a re-freeze decision."
+  },
+  "inputs": {
+    "account_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "key_epoch": 1,
+    "created_at": "2026-01-02T03:04:05.000Z",
+    "aik": {
+      "priv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQghsmVcqls2P_f0dnKH7onaoukOo8BvpLeMIfJuKr3LbyhRANCAARXt85jlSVD7Gd5p-HJhp_nhehF-O95u5hAAXmvCmCUNXktUspZsWkdb7-zhj3NNvparX_bsxu8JYn46HO3nQxp",
+      "pub": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "V7fOY5UlQ-xneafhyYaf54XoRfjvebuYQAF5rwpglDU",
+        "y": "eS1SylmxaR1vv7OGPc02-lqtf9uzG7wlifjoc7edDGk",
+        "ext": true,
+        "key_ops": []
+      }
+    },
+    "legacy": {
+      "kind": "legacy-ecdh-p256",
+      "priv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5C97UT0JqjMg8Wcbo93O9CFvkVUIllUqxLxWkUq3PdOhRANCAAQfXqr6sPCF0q00GR-LZBTIiUksxdgF1WFXrxT8x4IHVRosIxAt97tjx8AcltZ3hMcZ-bCtNGXK7upbSZCaX0OX",
+      "pub": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "H16q-rDwhdKtNBkfi2QUyIlJLMXYBdVhV68U_MeCB1U",
+        "y": "GiwjEC33u2PHwByW1neExxn5sK00Zcru6ltJkJpfQ5c",
+        "ext": true,
+        "key_ops": []
+      },
+      "required_for": "pre-ratchet-history"
+    },
+    "extensions": {
+      "migration_note": "TEST-ONLY extension preserved without security behavior"
+    },
+    "prf_output_hex": "c1f43739f2076a72e9962ba8cb7a6d0c637b79d5476835e2b8c387f1f4fb4f04",
+    "passphrase": "test-only-passphrase-đừng-dùng-thật"
+  },
+  "payload_json_canonical": "{\"account_id\":\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"aik\":{\"priv\":\"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQghsmVcqls2P_f0dnKH7onaoukOo8BvpLeMIfJuKr3LbyhRANCAARXt85jlSVD7Gd5p-HJhp_nhehF-O95u5hAAXmvCmCUNXktUspZsWkdb7-zhj3NNvparX_bsxu8JYn46HO3nQxp\",\"pub\":{\"crv\":\"P-256\",\"ext\":true,\"key_ops\":[],\"kty\":\"EC\",\"x\":\"V7fOY5UlQ-xneafhyYaf54XoRfjvebuYQAF5rwpglDU\",\"y\":\"eS1SylmxaR1vv7OGPc02-lqtf9uzG7wlifjoc7edDGk\"}},\"created_at\":\"2026-01-02T03:04:05.000Z\",\"extensions\":{\"migration_note\":\"TEST-ONLY extension preserved without security behavior\"},\"key_epoch\":1,\"legacy\":{\"kind\":\"legacy-ecdh-p256\",\"priv\":\"MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5C97UT0JqjMg8Wcbo93O9CFvkVUIllUqxLxWkUq3PdOhRANCAAQfXqr6sPCF0q00GR-LZBTIiUksxdgF1WFXrxT8x4IHVRosIxAt97tjx8AcltZ3hMcZ-bCtNGXK7upbSZCaX0OX\",\"pub\":{\"crv\":\"P-256\",\"ext\":true,\"key_ops\":[],\"kty\":\"EC\",\"x\":\"H16q-rDwhdKtNBkfi2QUyIlJLMXYBdVhV68U_MeCB1U\",\"y\":\"GiwjEC33u2PHwByW1neExxn5sK00Zcru6ltJkJpfQ5c\"},\"required_for\":\"pre-ratchet-history\"},\"suite\":\"pc-acct-v1\",\"v\":3}",
+  "payload_utf8_hex": "7b226163636f756e745f6964223a2261616161616161612d616161612d346161612d386161612d616161616161616161616161222c2261696b223a7b2270726976223a224d494748416745414d424d4742797147534d34394167454743437147534d34394177454842473077617749424151516768736d5663716c7332505f6630646e4b48376f6e616f756b4f6f384276704c654d49664a754b72334c62796852414e43414152587438356a6c53564437476435702d484a68705f6e686568462d4f39357535684141586d76436d43554e586b745573705a73576b6462372d7a686a334e4e76706172585f62737875384a596e3436484f336e517870222c22707562223a7b22637276223a22502d323536222c22657874223a747275652c226b65795f6f7073223a5b5d2c226b7479223a224543222c2278223a225637664f5935556c512d786e65616668795961663534586f52666a766562755951414635727770676c4455222c2279223a2265533153796c6d786152317676374f47506330322d6c71746639757a4737776c69666a6f6337656444476b227d7d2c22637265617465645f6174223a22323032362d30312d30325430333a30343a30352e3030305a222c22657874656e73696f6e73223a7b226d6967726174696f6e5f6e6f7465223a22544553542d4f4e4c5920657874656e73696f6e2070726573657276656420776974686f7574207365637572697479206265686176696f72227d2c226b65795f65706f6368223a312c226c6567616379223a7b226b696e64223a226c65676163792d656364682d70323536222c2270726976223a224d494748416745414d424d4742797147534d34394167454743437147534d343941774548424730776177494241515167354339375554304a716a4d67385763626f39334f394346766b5655496c6c5571784c78576b55713350644f6852414e434141516658717236735043463071303047522d4c5a42544969556b737864674631574658727854387834494856526f73497841743937746a783841636c745a33684d635a2d6243744e47584b37757062535a436158304f58222c22707562223a7b22637276223a22502d323536222c22657874223a747275652c226b65795f6f7073223a5b5d2c226b7479223a224543222c2278223a22483136712d72447768644b744e426b666932515579496c4a4c4d585942645668563638555f4d6543423155222c2279223a224769776a454333337532504877427957316e654578786e35734b30305a637275366c744a6b4a7066513563227d2c2272657175697265645f666f72223a227072652d726174636865742d686973746f7279227d2c227375697465223a2270632d616363742d7631222c2276223a337d",
+  "payload_len_bytes": 1008,
+  "wraps": {
+    "webauthn_prf": {
+      "backup_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "method": "webauthn_prf",
+      "kdf": {
+        "algorithm": "HKDF-SHA256",
+        "salt_base64url": "8koD_3sUFH2PT6s2eZbaNvOa3Hba6Q5cN0ACau27nFU",
+        "info": "privatechat/backup-kek/prf/v1"
+      },
+      "iv_base64url": "N4y04ynoz-zN5LEd",
+      "aad_text": "PCBACKUP03\nuser=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\nbackup=bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb\nmethod=webauthn_prf\nsuite=pc-acct-v1\nepoch=1",
+      "aad_utf8_hex": "50434241434b555030330a757365723d61616161616161612d616161612d346161612d386161612d6161616161616161616161610a6261636b75703d62626262626262622d626262622d346262622d386262622d6262626262626262626262620a6d6574686f643d776562617574686e5f7072660a73756974653d70632d616363742d76310a65706f63683d31",
+      "ciphertext_base64url": "zbz0kmijhB84OmgWsDFTufxhIlpMgBhRqQv9-VpG-Nrl-Xi2scdhGW1073yqPA2aNFonJ_wrzncgMSZaoQdx_vN0ij8tYg0vPCqF_eRqIXqsAc0LiiqRZD4kdQlwNEJUsgY0wgzss0TrxHeCTVm3zMtPtZmk-GHGrAuKRbJJeUC6PPM61wrON6TA6OE3o0qj-m7ENHKVO6mYN1InMXb_fUHNfCM6DkPDCbfDgYc-Mt-SQFSrLdmv9VNQpLduipP-jx_FYwd9zuz7F_iJkEaHBACvLxR75qpb7sUF-Lyz3AyA3ge28TiuCDM8lQ1vS8cnFcYDTj2Z8hJPp2jU4f6wqPIpaR7quJk3EjThizfcX_s8L7wWRhyjzWrAxyO1EEnZgDjWSpRH-CQrRWVNGCeXzKUVWo20GRP_UKNWDx2zXNjD-_TTdxLjxiiv7OghxnIBw7Jwgdtsr6F6aWRBiQcZD4inSGfQE4XDJiayIqDNjvo6ojnA6E0PmBv4XAH5rRpkeOPsmtBucXps_GnzxFvvXyTQW6qWHhOj1vlbofrABEi6SOQZ1W7ee-m7E7KHm9yq55UK_MF-mt2ZscTAsYAL_31F8_yL-uYqijpqMY4wO7ezPBV9-J_6zaZt1yyd6LjpHXm1bzsZ0t5h4VfbAKqgmrCxbOvZiEV0LhzbO1uAPmviizhn-OI-4OEOiWZzdDEv-nYfMnyxdfbemP6BbLSgf9AzkeQvCDSHqHP400fhRVoGXCRoK95j190g5mw07rzXQiZVB-Jif2zX4GIYKrtPCJG4Z-SbF7tO6LttFci4cz4LvKrtwHR_W5TVvsDB_-ApJAUr82TGKip5jm6tLJ6j7MXfOFrLsjGMD7jEX2ObocBDOp_hFgy7Ug8io0Ue1omDrled-O9nxjk87tsplbz8lsz1Ck8-CyZ5SRZ2Dp9QWSu4Wgs7OlsFsG55tWJLvM1GYnw-o-3fFTlO1c2tfslzM6THdif5k_durlVFP4nv-yUjAUymcBx6YDiKqtxbIEyr4TqMK1jOZ58E5JcV_hhZK-d9ddUqHBJ7t0Zo6biAHnM69SNgUF20UJfqlFQ4oJYW239-8OLsFBIAWrZ4KU9quSKWlcnhfyxPO_ARj6nfYXtQorEyRkWwsNyIM6BIJs6kTnhKximl0l41S599LxFm82K7dtKOV6-e529g1_ZjJ059OHjtdM6PJZOvCxbda2D6oWM4dj-8BP4T6XqSYGzP5iGtpIbDkdz4XK_R9j_nZOjR0nJoQEvu3c7ptoJmaIJFqIvvAEBC3azK4QiXvQWR4oOwWPSKyZqquKjyW5c0-bst5DyuIAxagkoWmkkW_tftSeIMSRdrbwv5SeZeS44r7g"
+    },
+    "passphrase": {
+      "backup_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "method": "passphrase",
+      "kdf": {
+        "algorithm": "PBKDF2-SHA256",
+        "salt_base64url": "Ozcx9AWBOpSRI1HxgGc0XfyxSCXyWIDvwUjSd04S3vo",
+        "iterations": 600000,
+        "normalize": "NFKC"
+      },
+      "iv_base64url": "1W6SY3cScY3mqtpY",
+      "aad_text": "PCBACKUP03\nuser=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\nbackup=cccccccc-cccc-4ccc-8ccc-cccccccccccc\nmethod=passphrase\nsuite=pc-acct-v1\nepoch=1",
+      "aad_utf8_hex": "50434241434b555030330a757365723d61616161616161612d616161612d346161612d386161612d6161616161616161616161610a6261636b75703d63636363636363632d636363632d346363632d386363632d6363636363636363636363630a6d6574686f643d706173737068726173650a73756974653d70632d616363742d76310a65706f63683d31",
+      "ciphertext_base64url": "c2jPMBE8cllIWzqrc83GEMcy_q4olsqaeKIZyFkYvDz2g2qfOCpePwr6Pm2Ch2vckwa2KgMrxH5yhMn-E15BD4ne8fuaMzyBnK1HmCU-89HVGOX6hK5s__rLVbwWt1-4-3poXHfdJE2TtLZQDvbejEzMsZeTLVqOWbwnPBK9iOEAURZq9goAuHSuMCbckbBBJKtqubQ5Le1ZAWQXe8lck4fieKyr97n2tVeaCCW0DwlPm3ZTA1YR-rkxhLx6Mcxpk7iwkh86zTrfqMa8a-qm8k3kN3Yy4Vc0uEpZFlve1Ina0f0rXAThhxVTEqnREIPjuYSrSI-BzpMBkGttE_8GU4DQPcr0Vw1hnDNNPqXdOH90ePSRYfVCThorZKkP2nAegzgRdhUuSqJQIC5h1_95AVaotTD04c7ATHr7lpBY6sE-cu-DEa_iIYzpjeLDjI3CbW8fTrtZ-9c9Pd2_qiftCitDFAFVmji2NShVNfM9PX00IJ251QBJ8X2fyrUFBbtPiM9KA3SxpoHzgytm_F2UrBtJJw-KBm91O9WozvlEgVB9T_PDPeFwu0RjunjabOXZwDTd8x-guknI4M6EMN1MyYr0q0yYn3Cjey0ekR8AQ0Cz0-xmuR5XHTI9UMAypD1OLVH3wVUAb7o8QaqWa8ilU4SCRn5UfMZ-PJVvtTnvDe9kDq0BCuvIIVP4wXsQef57cgTUlH3Xy_5S3E0Bv5ee5KfH4_mRhr7jf5XfzSislQAY-gOuPwfodRHNdyl4DW3j1shk8lNiz7Xkv0GzAkBxoYd0McCa-p5BwttaO8O9vrpzpBdmmO6za1Z-17iybNZ7SfiqLyJ3lxYFHJ7XZ31ACsjVfrcZ1Dk_6bFuZQMZFh98Cza5GyMMXQHkiDThgxD06XMNCK6Zb21DDPzShZ7O3CMIx0A3ERUBgm7UAuIHctDXfqgd1ykhjN7tnVeeL3jWoFhAVdpRNZVeXjmN8srIY-xS0veYsTQsUN6OmoFeBYWN9YHSJIXSxO4poSEH9Rl0EodvpbOqFprVStvICETJliuSktC45i0b5wa6HBPO21qfb6yfCGxsgz84Xzaom8w9pYrW_p9FkMRVo0kGK-KvrgDmuv8bIA_ckYDPHQHJHZU3et7S43Zp-W9tkwfh2_wY4VL7bwhi71NvvtjvnGLYmH8kZFPKkcbEWKDetyevmzYJZGATzqvSZrz73JtMA7uRuC1bMFJNPOl786h3nky9pTrxJ2wuUDXY6udrn3msuoiER6LJBdI9YCR4A_7En8-Oq2-X-1LElO0wVOjfMGU3cD3iuA60cVrNFpNk1qSenel5y3wl0QqDQANsvmw2rO26QrxlqKKRhPhxEgQP0jOyDQ"
+    }
+  },
+  "notes": [
+    "payload plaintext is deterministic canonical JSON with sorted object keys",
+    "AAD lines are LF-joined with no trailing LF",
+    "wrong user/backup/method/suite/epoch context must fail AES-GCM authentication",
+    "payload contains AIK and optional legacy ECDH material only; no ratchet/session/prekey/device/sender key material"
+  ]
+}

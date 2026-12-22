@@ -1,5 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   jsonErrorNoStore as jsonError,
@@ -7,6 +5,7 @@ import {
   requireSessionUser,
 } from "@/lib/keys/config";
 import { verifyBackupTicket } from "@/lib/keys/backup-ticket";
+import { verifyAccountPassword } from "@/lib/keys/reauth";
 import { pushToUsers } from "@/lib/push/notify";
 import {
   credentialIdFromBytea,
@@ -31,29 +30,6 @@ export const runtime = "nodejs";
 
 const MAX_BLOB_BYTES = 8 * 1024; // pkcs8 P-256 + GCM tag ~ 200B — chặn abuse
 const IV_BYTES = 12;
-
-/**
- * Re-auth bằng mật khẩu tài khoản (H2 step-up — pattern reset-request).
- * Verify bằng signInWithPassword trên anon client server-side, KHÔNG persist
- * session, KHÔNG log password. Supabase Auth tự rate-limit brute-force.
- */
-async function verifyAccountPassword(
-  admin: SupabaseClient,
-  userId: string,
-  password: string,
-): Promise<boolean> {
-  if (!password) return false;
-  const { data: authUser } = await admin.auth.admin.getUserById(userId);
-  const email = authUser?.user?.email;
-  if (!email) return false;
-  const anon = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-  const { error } = await anon.auth.signInWithPassword({ email, password });
-  return !error;
-}
 
 /**
  * GET /api/keys/backup — trả 1 wrapped identity key blob.
