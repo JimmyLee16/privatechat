@@ -1,0 +1,72 @@
+{
+  "vector": "TV-DEVICE-CERT-V1",
+  "test_only": true,
+  "description": "Device certificate v1 golden vector: canonical payload, domain-separated signing input, ECDSA P-256/SHA-256 native WebCrypto P1363 signature.",
+  "generation": {
+    "generated_by": "test-vectors/crypto/generate-device-cert-vector.mjs",
+    "independence_note": "Generated directly with WebCrypto/manual canonicalization; lib/crypto/device-cert.ts was not imported or trusted.",
+    "warning": "TEST-ONLY random key material frozen for regression tests. Never use in production. ECDSA signing is randomized; this vector verifies the frozen signature and exact signing input rather than expecting signing to reproduce the same signature."
+  },
+  "inputs": {
+    "aik": {
+      "priv_pkcs8_base64url": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgWTTXZTxuxZWSwCwuQ8inumK_gLZ_oCk_6ADJtsPUCM2hRANCAATBTEhZ6Q5URydv1c2nly9kMLGxgXH_n7ALLbsMTHL650qKG2xlrzC-GkZ8Cf0FZEu-jwnEfHH_JgIScusn8VQe",
+      "pub": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "wUxIWekOVEcnb9XNp5cvZDCxsYFx_5-wCy27DExy-uc",
+        "y": "SoobbGWvML4aRnwJ_QVkS76PCcR8cf8mAhJy6yfxVB4",
+        "ext": true,
+        "key_ops": []
+      }
+    },
+    "payload": {
+      "v": 1,
+      "suite": "pc-dr-p256-v1",
+      "account": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "device": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "aik_epoch": 1,
+      "cert_serial": 1,
+      "dak": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "l_1W4krlRYSDeMvgO1IYUGmKXaQlGd_uP9M0jH2TZ24",
+        "y": "gmqPLKERoxXit1lrCaYhFH98ZAlv2t6pcV5ALrbTXsk",
+        "ext": true,
+        "key_ops": []
+      },
+      "dsk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "8dJD5-b--A14GsYyPrpEjcOQSFQmMUX7OAbA9p44NmY",
+        "y": "Y-9cTjcVgn3ks2Wt_DkTedT-eR17JfHCTi2NGRajsbg",
+        "ext": true,
+        "key_ops": []
+      },
+      "created_at": 1730000000,
+      "expires_at": 1760000000,
+      "device_label_hash": "exmRCicbNIEJOGUEcniMYEi3uD72v-vxtPSk_sv0qS4",
+      "capabilities": [
+        "env-v3",
+        "pc-dr-p256-v1"
+      ]
+    },
+    "valid_now": 1740000000,
+    "not_yet_valid_now": 1729999999,
+    "expired_now": 1760000000
+  },
+  "payload_json_canonical": "{\"account\":\"dddddddd-dddd-4ddd-8ddd-dddddddddddd\",\"aik_epoch\":1,\"capabilities\":[\"env-v3\",\"pc-dr-p256-v1\"],\"cert_serial\":1,\"created_at\":1730000000,\"dak\":{\"crv\":\"P-256\",\"ext\":true,\"key_ops\":[],\"kty\":\"EC\",\"x\":\"l_1W4krlRYSDeMvgO1IYUGmKXaQlGd_uP9M0jH2TZ24\",\"y\":\"gmqPLKERoxXit1lrCaYhFH98ZAlv2t6pcV5ALrbTXsk\"},\"device\":\"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee\",\"device_label_hash\":\"exmRCicbNIEJOGUEcniMYEi3uD72v-vxtPSk_sv0qS4\",\"dsk\":{\"crv\":\"P-256\",\"ext\":true,\"key_ops\":[],\"kty\":\"EC\",\"x\":\"8dJD5-b--A14GsYyPrpEjcOQSFQmMUX7OAbA9p44NmY\",\"y\":\"Y-9cTjcVgn3ks2Wt_DkTedT-eR17JfHCTi2NGRajsbg\"},\"expires_at\":1760000000,\"suite\":\"pc-dr-p256-v1\",\"v\":1}",
+  "payload_utf8_hex": "7b226163636f756e74223a2264646464646464642d646464642d346464642d386464642d646464646464646464646464222c2261696b5f65706f6368223a312c226361706162696c6974696573223a5b22656e762d7633222c2270632d64722d703235362d7631225d2c22636572745f73657269616c223a312c22637265617465645f6174223a313733303030303030302c2264616b223a7b22637276223a22502d323536222c22657874223a747275652c226b65795f6f7073223a5b5d2c226b7479223a224543222c2278223a226c5f3157346b726c52595344654d76674f31495955476d4b5861516c47645f7550394d306a4832545a3234222c2279223a22676d71504c4b45526f78586974316c7243615968464839385a416c7632743670635635414c72625458736b227d2c22646576696365223a2265656565656565652d656565652d346565652d386565652d656565656565656565656565222c226465766963655f6c6162656c5f68617368223a2265786d52436963624e49454a4f475545636e694d5945693375443732762d76787450536b5f737630715334222c2264736b223a7b22637276223a22502d323536222c22657874223a747275652c226b65795f6f7073223a5b5d2c226b7479223a224543222c2278223a2238644a44352d622d2d41313447735979507270456a634f515346516d4d5558374f416241397034344e6d59222c2279223a22592d3963546a6356676e336b733257745f446b546564542d655231374a6648435469324e4752616a736267227d2c22657870697265735f6174223a313736303030303030302c227375697465223a2270632d64722d703235362d7631222c2276223a317d",
+  "payload_len_bytes": 628,
+  "domain": "privatechat/device-cert/p256/v1",
+  "signing_input_utf8_hex": "70726976617465636861742f6465766963652d636572742f703235362f76310a7b226163636f756e74223a2264646464646464642d646464642d346464642d386464642d646464646464646464646464222c2261696b5f65706f6368223a312c226361706162696c6974696573223a5b22656e762d7633222c2270632d64722d703235362d7631225d2c22636572745f73657269616c223a312c22637265617465645f6174223a313733303030303030302c2264616b223a7b22637276223a22502d323536222c22657874223a747275652c226b65795f6f7073223a5b5d2c226b7479223a224543222c2278223a226c5f3157346b726c52595344654d76674f31495955476d4b5861516c47645f7550394d306a4832545a3234222c2279223a22676d71504c4b45526f78586974316c7243615968464839385a416c7632743670635635414c72625458736b227d2c22646576696365223a2265656565656565652d656565652d346565652d386565652d656565656565656565656565222c226465766963655f6c6162656c5f68617368223a2265786d52436963624e49454a4f475545636e694d5945693375443732762d76787450536b5f737630715334222c2264736b223a7b22637276223a22502d323536222c22657874223a747275652c226b65795f6f7073223a5b5d2c226b7479223a224543222c2278223a2238644a44352d622d2d41313447735979507270456a634f515346516d4d5558374f416241397034344e6d59222c2279223a22592d3963546a6356676e336b733257745f446b546564542d655231374a6648435469324e4752616a736267227d2c22657870697265735f6174223a313736303030303030302c227375697465223a2270632d64722d703235362d7631222c2276223a317d",
+  "signing_input_len_bytes": 660,
+  "signature_base64url": "9YenR6IITS6wYhcsQE5QapPxWq3TccHpfrxR4j7psyOws9VkCxjAg-7x680yNdiNOS8yXNimhuYgC3euIS9mnQ",
+  "signature_hex": "f587a747a2084d2eb062172c404e506a93f15aadd371c1e97ebc51e23ee9b323b0b3d5640b18c083eef1ebcd3235d88d392f325cd8a686e6200b77ae212f669d",
+  "notes": [
+    "payload plaintext is deterministic canonical JSON with sorted object keys",
+    "capabilities are unique and sorted lexicographically",
+    "signing input is domain string, one LF, then canonical payload bytes with no trailing LF",
+    "expires_at is exclusive: valid time requires created_at <= now < expires_at",
+    "signatures use native WebCrypto P1363 r||s encoding exactly 64 bytes; no low-S canonicalization is applied in v1"
+  ]
+}

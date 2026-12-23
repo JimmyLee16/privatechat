@@ -65,6 +65,41 @@ export type Database = {
         }
         Relationships: []
       }
+      account_security_state: {
+        Row: {
+          account_key_epoch: number
+          active_aik_public_key: Json | null
+          backup_schema_min: number
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_key_epoch?: number
+          active_aik_public_key?: Json | null
+          backup_schema_min?: number
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_key_epoch?: number
+          active_aik_public_key?: Json | null
+          backup_schema_min?: number
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_security_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_dedupe: {
         Row: {
           actor_id: string
@@ -595,6 +630,86 @@ export type Database = {
           {
             foreignKeyName: "conversations_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crypto_devices: {
+        Row: {
+          agreement_public_key: Json
+          aik_epoch: number
+          cert_created_at_unix: number
+          cert_expires_at_unix: number
+          cert_serial: number
+          certificate_payload: Json
+          certificate_signature: string
+          created_at: string
+          device_label: string | null
+          enrollment_method: string
+          id: string
+          last_seen_at: string | null
+          platform: string | null
+          revocation_reason: string | null
+          revoked_at: string | null
+          revoked_by_device_id: string | null
+          signing_public_key: Json
+          status: string
+          suite: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          agreement_public_key: Json
+          aik_epoch: number
+          cert_created_at_unix: number
+          cert_expires_at_unix: number
+          cert_serial: number
+          certificate_payload: Json
+          certificate_signature: string
+          created_at?: string
+          device_label?: string | null
+          enrollment_method: string
+          id?: string
+          last_seen_at?: string | null
+          platform?: string | null
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          revoked_by_device_id?: string | null
+          signing_public_key: Json
+          status?: string
+          suite: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          agreement_public_key?: Json
+          aik_epoch?: number
+          cert_created_at_unix?: number
+          cert_expires_at_unix?: number
+          cert_serial?: number
+          certificate_payload?: Json
+          certificate_signature?: string
+          created_at?: string
+          device_label?: string | null
+          enrollment_method?: string
+          id?: string
+          last_seen_at?: string | null
+          platform?: string | null
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          revoked_by_device_id?: string | null
+          signing_public_key?: Json
+          status?: string
+          suite?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crypto_devices_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1271,6 +1386,77 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recovery_backups: {
+        Row: {
+          account_key_epoch: number
+          activated_at: string | null
+          ciphertext: string
+          created_at: string
+          credential_id: string | null
+          envelope_version: number
+          id: string
+          iv: string
+          kdf_iterations: number | null
+          kdf_salt: string
+          payload_version: number
+          pending_expires_at: string | null
+          replaces_backup_id: string | null
+          status: string
+          suite: string
+          updated_at: string
+          user_id: string
+          wrap_method: string
+        }
+        Insert: {
+          account_key_epoch: number
+          activated_at?: string | null
+          ciphertext: string
+          created_at?: string
+          credential_id?: string | null
+          envelope_version?: number
+          id: string
+          iv: string
+          kdf_iterations?: number | null
+          kdf_salt: string
+          payload_version?: number
+          pending_expires_at?: string | null
+          replaces_backup_id?: string | null
+          status?: string
+          suite?: string
+          updated_at?: string
+          user_id: string
+          wrap_method: string
+        }
+        Update: {
+          account_key_epoch?: number
+          activated_at?: string | null
+          ciphertext?: string
+          created_at?: string
+          credential_id?: string | null
+          envelope_version?: number
+          id?: string
+          iv?: string
+          kdf_iterations?: number | null
+          kdf_salt?: string
+          payload_version?: number
+          pending_expires_at?: string | null
+          replaces_backup_id?: string | null
+          status?: string
+          suite?: string
+          updated_at?: string
+          user_id?: string
+          wrap_method?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recovery_backups_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"

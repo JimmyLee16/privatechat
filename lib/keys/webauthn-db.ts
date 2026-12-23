@@ -188,6 +188,9 @@ export async function bumpCredentialCounter(
 export interface DeleteCredentialResult {
   removed: boolean;
   removed_backup: boolean;
+  /** 0060: số recovery_backups v3 rows bọc bởi credential này bị hard-delete
+   *  cùng transaction (ciphertext chết — KEK không derive lại được). */
+  removed_v3_backups: number | null;
   remaining: number | null;
   remaining_backups: number | null;
   has_passphrase_backup: boolean | null;
