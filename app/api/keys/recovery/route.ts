@@ -32,6 +32,8 @@ export const runtime = "nodejs";
 
 // Khớp check constraints 0059 — validate sớm cho error message rõ, DB vẫn
 // là lớp enforce cuối.
+const CANONICAL_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_CIPHERTEXT_BYTES = 8208; // plaintext cap 8192 + GCM tag 16
 const IV_BYTES = 12;
 const KDF_SALT_BYTES = 32;
@@ -125,6 +127,11 @@ export async function GET(req: Request) {
 }
 
 interface PutBody {
+  /** Client-generated canonical uuid — BẮT BUỘC vì backup id bind vào AAD của
+   *  ciphertext (RFC005 §6.2): client phải biết id TRƯỚC khi encrypt, không
+   *  thể dùng id server-generated. Server insert id này nguyên vẹn; conflict
+   *  (retry nguyên trạng) được xử lý idempotent. */
+  id: string;
   wrap_method: "webauthn_prf" | "passphrase";
   credential_id?: string | null; // b64url — bắt buộc với webauthn_prf
   kdf_salt: string; // b64url, 32 bytes
@@ -174,6 +181,8 @@ export async function PUT(req: Request) {
 
     if (
       !body ||
+      typeof body.id !== "string" ||
+      !CANONICAL_UUID_RE.test(body.id) ||
       (body.wrap_method !== "webauthn_prf" && body.wrap_method !== "passphrase") ||
       typeof body.ciphertext !== "string" ||
       typeof body.iv !== "string" ||
@@ -275,20 +284,45 @@ export async function PUT(req: Request) {
     const prior = await listRecoveryBackups(admin, session.id);
     const hadActive = prior.some((r) => r.status === "active");
 
-    const inserted = await insertRecoveryBackup(admin, {
-      user_id: session.id,
-      account_key_epoch: body.account_key_epoch,
-      wrap_method: body.wrap_method,
-      credential_id: credBytea,
-      kdf_salt: bytesToPgBytea(salt),
-      kdf_iterations:
-        body.wrap_method === "passphrase"
-          ? (body.kdf_iterations as number)
-          : null,
-      ciphertext: bytesToPgBytea(ciphertext),
-      iv: bytesToPgBytea(iv),
-      replaces_backup_id: body.replaces_backup_id ?? null,
-    });
+    let inserted: RecoveryBackupRow;
+    try {
+      inserted = await insertRecoveryBackup(admin, {
+        id: body.id,
+        user_id: session.id,
+        account_key_epoch: body.account_key_epoch,
+        wrap_method: body.wrap_method,
+        credential_id: credBytea,
+        kdf_salt: bytesToPgBytea(salt),
+        kdf_iterations:
+          body.wrap_method === "passphrase"
+            ? (body.kdf_iterations as number)
+            : null,
+        ciphertext: bytesToPgBytea(ciphertext),
+        iv: bytesToPgBytea(iv),
+        replaces_backup_id: body.replaces_backup_id ?? null,
+      });
+    } catch (e) {
+      // Client-generated id → retry nguyên trạng sau network failure sẽ
+      // conflict PK. Byte-identical ciphertext = cùng một backup → idempotent
+      // success; khác bytes = id reuse thật → 409.
+      if ((e as { code?: string }).code === "23505") {
+        const existing = await getRecoveryBackup(admin, session.id, body.id);
+        if (
+          existing &&
+          pgByteaToBytes(existing.ciphertext).join(",") === ciphertext.join(",")
+        ) {
+          return jsonNoStore({
+            ok: true,
+            id: existing.id,
+            status: existing.status,
+            pending_expires_at: existing.pending_expires_at,
+            deduplicated: true,
+          });
+        }
+        return jsonError("backup_id_conflict", 409);
+      }
+      throw e;
+    }
 
     // Push best-effort: tạo backup mới trên tài khoản đã có active backup =
     // enroll thiết bị mới hoặc stolen-session — máy thật nên biết.

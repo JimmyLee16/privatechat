@@ -84,6 +84,7 @@ export async function getRecoveryBackup(
 export async function insertRecoveryBackup(
   admin: SupabaseClient,
   row: {
+    id: string; // client-generated — bind vào AAD trước khi encrypt
     user_id: string;
     account_key_epoch: number;
     wrap_method: "webauthn_prf" | "passphrase";
