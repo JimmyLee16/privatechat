@@ -59,6 +59,7 @@ import {
   sanitizeAssertion,
   sanitizeAttestation,
 } from "@/lib/keys/prf";
+import { runShadowMigration } from "@/lib/keys/shadow-migration";
 
 export type UnlockPhase =
   | "idle"
@@ -215,6 +216,7 @@ async function unwrapIdentity(
 ): Promise<{
   pair: CryptoKeyPair;
   serverPubMismatch: boolean;
+  legacyPriv: Uint8Array;
 }> {
   const plaintext = await unwrapWithKek(
     kek,
@@ -223,6 +225,9 @@ async function unwrapIdentity(
   );
   // Throws KeyMismatchError khi blob v2 có cặp priv/pub lệch nhau (H1).
   const parsed = await parseBackupIdentity(plaintext);
+  // Copy pkcs8 cho shadow migration (M1-PR6) — v3 backup legacy compartment
+  // cần key material này; plaintext buffer gốc không có owner rõ ràng sau return.
+  const legacyPriv = parsed.priv.slice(0);
   const privateKey = await importPrivateKeyPkcs8(parsed.priv, {
     extractable: false,
   });
@@ -245,7 +250,7 @@ async function unwrapIdentity(
     // Publish/read-back fail phải làm unlock fail, không báo đã khôi phục.
     await publishIdentityKey(publicKey);
   }
-  return { pair: { privateKey, publicKey }, serverPubMismatch };
+  return { pair: { privateKey, publicKey }, serverPubMismatch, legacyPriv };
 }
 
 /**
@@ -375,10 +380,12 @@ export function useUnlock() {
       const kek = await deriveKekFromPrf(prfOutput);
       let pair: CryptoKeyPair;
       let serverPubMismatch = false;
+      let legacyPriv: Uint8Array | null = null;
       try {
         const r = await unwrapIdentity(blob, kek);
         pair = r.pair;
         serverPubMismatch = r.serverPubMismatch;
+        legacyPriv = r.legacyPriv;
       } catch (e) {
         if (e instanceof KeyMismatchError) {
           // H1 fail-closed: KHÔNG publish gì, KHÔNG unlock với cặp key lệch.
@@ -410,6 +417,26 @@ export function useUnlock() {
         }).catch(() => {});
       }
       finish(pair, userId);
+      // M1-PR6 shadow migration — fire-and-forget, không bao giờ ảnh hưởng
+      // unlock result. Ticket vừa verify là step-up hợp lệ cho bootstrap.
+      if (legacyPriv) {
+        const privCopy = legacyPriv;
+        void runShadowMigration({
+          userId,
+          ticket,
+          credentialId: assertion.id,
+          secret: { kind: "prf", output: new Uint8Array(prfOutput) },
+          legacyPrivPkcs8: privCopy,
+          legacyPubJwk: await exportPublicKeyJwk(pair.publicKey),
+        })
+          .then((r) => {
+            privCopy.fill(0);
+            if (r !== "done" && r !== "already-migrated" && r !== "disabled") {
+              console.warn("[shadow-migration] result:", r);
+            }
+          })
+          .catch(() => privCopy.fill(0));
+      }
       return { ok: true };
     } catch (e) {
       const err = e as Error & { status?: number };
