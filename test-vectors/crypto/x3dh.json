@@ -1,0 +1,75 @@
+{
+  "description": "TV-X3DH — frozen test keys, TEST-ONLY không phải production secret",
+  "accounts": {
+    "initiator_account": "11111111-1111-4111-8111-111111111111",
+    "initiator_device": "22222222-2222-4222-8222-222222222222",
+    "responder_account": "33333333-3333-4333-8333-333333333333",
+    "responder_device": "44444444-4444-4444-8444-444444444444"
+  },
+  "keys": {
+    "dak_a_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg_1MoES6iqwAoFwXOMNKjpc8ilPFAz_JUsneCVjTFxvihRANCAAShFa-wErXTHZumA8Q-KlfVu05OPpFXvNKpmGEr9vtRzvk86i_eaTU_YCwoqysYu_mZuQf156xdfscbgiST7tfB",
+    "dak_a_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "oRWvsBK10x2bpgPEPipX1btOTj6RV7zSqZhhK_b7Uc4",
+      "y": "-TzqL95pNT9gLCirKxi7-Zm5B_XnrF1-xxuCJJPu18E",
+      "ext": true,
+      "key_ops": []
+    },
+    "dak_b_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg-LGaLoj_Mzg1tHfvmKi0zRal6ts1DlJM7YGQQzUb1wqhRANCAAQf-zrGZbNE3ZrKSW6hGNyRS6faPGACDhrn2GcrYwexHM5y90vKZGLoAN7kvpEjjFDvz8OgH844YbXH_YJTaMRQ",
+    "dak_b_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "H_s6xmWzRN2aykluoRjckUun2jxgAg4a59hnK2MHsRw",
+      "y": "znL3S8pkYugA3uS-kSOMUO_Pw6Afzjhhtcf9glNoxFA",
+      "ext": true,
+      "key_ops": []
+    },
+    "spk_b_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgqpeGIHQo8vBxsSvW-APwwApMXWdEl2PP_6JnLyFF35qhRANCAATjp1TocGSt-3fo6EsASFne3-oDYUz_ZGy9s-ewhh1l8JVz78Xmz8sL1RX2TWdSgTqJx1YwD2KWmWSmk_8DXCY2",
+    "spk_b_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "46dU6HBkrft36OhLAEhZ3t_qA2FM_2RsvbPnsIYdZfA",
+      "y": "lXPvxebPywvVFfZNZ1KBOonHVjAPYpaZZKaT_wNcJjY",
+      "ext": true,
+      "key_ops": []
+    },
+    "opk_b_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgiFUW94eOkdB5x6_j5aptlRGxYvNuIjzWo1Y9Uie27hqhRANCAAQpecH13JMSVbjkTRv9eGfp26lM1AsbTenLF9uHT9rQFMbiXxd_GVJpEeQc1jWd3P76pYHa0Q7axkg81OtwmtLg",
+    "opk_b_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "KXnB9dyTElW45E0b_Xhn6dupTNQLG03pyxfbh0_a0BQ",
+      "y": "xuJfF38ZUmkR5BzWNZ3c_vqlgdrRDtrGSDzU63Ca0uA",
+      "ext": true,
+      "key_ops": []
+    },
+    "ek_a_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgMzME6SYqFYNoG-8JczEFX8iGKmYIzt9unI3TMYLUFtWhRANCAATA0P3Z72CdNa_5IO6tF3XukLmAcBpEv7f5nOOCCcBPKYm2s-bBx6JcYXMNy9Y7OEkRbAuNP7P8GdlGtTPyTq8g",
+    "ek_a_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "wND92e9gnTWv-SDurRd17pC5gHAaRL-3-ZzjggnATyk",
+      "y": "ibaz5sHHolxhcw3L1js4SRFsC40_s_wZ2Ua1M_JOryA",
+      "ext": true,
+      "key_ops": []
+    }
+  },
+  "ids": {
+    "spk_id": "55555555-5555-4555-8555-555555555555",
+    "opk_id": "66666666-6666-4666-8666-666666666666"
+  },
+  "certs": {
+    "initiator_canonical_utf8": "test-cert-canonical-initiator-v1",
+    "responder_canonical_utf8": "test-cert-canonical-responder-v1"
+  },
+  "expected": {
+    "dh1_b64url": "YcNUAsyhIWWAsWAOF0N4UG3HNK0JXriZNN4YW9X1NpY",
+    "dh2_b64url": "5QuykdwN4dySjBxlMPmdBzMdgpDed8oHxavhISF8Ohw",
+    "dh3_b64url": "SXouDNmC_QcIlQVEIn1cX9Rn4FUq4EVV01OqGSTOVIo",
+    "dh4_b64url": "p944nNUIVFNhgelVViwBVmOerSgUyRHtcf68f85yviY",
+    "ikm_b64url": "AAAAIGHDVALMoSFlgLFgDhdDeFBtxzStCV64mTTeGFvV9TaWAAAAIOULspHcDeHckowcZTD5nQczHYKQ3nfKB8Wr4SEhfDocAAAAIEl6LgzZgv0HCJUFRCJ9XF_UZ-BVKuBFVdNTqhkkzlSKAAAAIKfeOJzVCFRTYYHpVVYsAVZjnq0oFMkR7XH-vH_Ocr4m",
+    "sk_b64url": "RpVe9VSOmaq0AD8x8ZAKi6NZl_btBqiH3Sn2dj57f0s",
+    "ad_x3dh_b64url": "DFzwLF1q2nTlKwu-qlwA0axF1o86ihwaeveqkz7DbOvTMSJX7AhyA34at10Ev7JdY2BN8Qyxb73YrqgUZerVtmb9fs4-WmWvI8-0agrXQpPZEZYyGNSVSnB1qiHnZJS2",
+    "session_context_canonical": "{\"ia\":\"11111111-1111-4111-8111-111111111111\",\"id\":\"22222222-2222-4222-8222-222222222222\",\"ra\":\"33333333-3333-4333-8333-333333333333\",\"rd\":\"44444444-4444-4444-8444-444444444444\",\"v\":\"pc-dr-p256-v1\"}",
+    "session_id": "cijE5WiCpUsvOCJez7ATM28yImWzJ0SfSvdbo_cv874"
+  }
+}
