@@ -36,6 +36,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
+    "fake-indexeddb": "^6.2.8",
     "serwist": "^9.5.12",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
