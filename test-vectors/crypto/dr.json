@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "spec": "RFC 003 §8 — Double Ratchet golden vector",
+    "suite": "pc-dr-p256-v1",
+    "warning": "TEST-ONLY frozen keys — không phải production secret",
+    "generator": "generate-dr-vector.mjs"
+  },
+  "inputs": {
+    "sk_b64url": "Hp8tRgN9M98AZmZf3Ye9e4SQERI3R8K5AxxxJcq-pg8",
+    "aad_utf8": "privatechat/test/dr-vector-aad/v1",
+    "plaintexts": [
+      "dr vector message one",
+      "dr vector message two",
+      "dr vector reply one"
+    ],
+    "ivs_b64url": [
+      "0mngRKkLKd0lAzk-",
+      "G_dH5zl9M4w1uO4F",
+      "UCK5iTW0JAV8RUuu"
+    ]
+  },
+  "keys": {
+    "spk_b_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgRykWB5Yn6VIISUZCEsbwDX-jiwrcFJIgNa636vNmrBShRANCAAQfTGt2yhY7Mm0r2hiY6BfhMDPI2ftY9uLKCvGEWYBx0FuEOJCO5LLYQ7JNx0Y-AKEHbtHtMa_R2ai9CorRiBtJ",
+    "spk_b_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "H0xrdsoWOzJtK9oYmOgX4TAzyNn7WPbiygrxhFmAcdA",
+      "y": "W4Q4kI7ksthDsk3HRj4AoQdu0e0xr9HZqL0KitGIG0k",
+      "ext": true,
+      "key_ops": []
+    },
+    "ra0_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg7M9oolcqIoUXgcCcSDbB_mZB7AKEk1P9cTtIGVmn_HqhRANCAAQVcrglINq6kIcO_VHboeV8PYPG90OCSLpMXOrwiCywqk0r6t6tZ77s4aeVuoThsxIm1ntl97UyzDOwWMhWE7tH",
+    "ra0_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "FXK4JSDaupCHDv1R26HlfD2DxvdDgki6TFzq8IgssKo",
+      "y": "TSvq3q1nvuzhp5W6hOGzEibWe2X3tTLMM7BYyFYTu0c",
+      "ext": true,
+      "key_ops": []
+    },
+    "rb1_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg6taDWCf6WMb_VDEIw8GErIYLCsCPj6LtV9S3NdGbNVKhRANCAAQyWXO1qTsdKFsK-inwUF2wRPPwsofafyuxDiYArftYu4b9oAqSo3OfSnJFr3BVMrqgY16Ax2zZyvK0Ip_LwkoM",
+    "rb1_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "Mllztak7HShbCvop8FBdsETz8LKH2n8rsQ4mAK37WLs",
+      "y": "hv2gCpKjc59KckWvcFUyuqBjXoDHbNnK8rQin8vCSgw",
+      "ext": true,
+      "key_ops": []
+    },
+    "a2_priv_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgXKloeDOABVNVhqPWQG4xl81BPAXg08PYqUBOSK4mtC6hRANCAAQoC5JIbR8HtFnzYogiQHayx_wxUS3z9XQ8lj9488G19wSJ7ZslXXXTU9PukWMjViuCtFIyqZcmOvfLB2BU8AGO",
+    "a2_pub": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "KAuSSG0fB7RZ82KIIkB2ssf8MVEt8_V0PJY_ePPBtfc",
+      "y": "BIntmyVdddNT0-6RYyNWK4K0UjKplyY698sHYFTwAY4",
+      "ext": true,
+      "key_ops": []
+    }
+  },
+  "expected": {
+    "alice_init": {
+      "rk_b64url": "iAESV1pqbS4zO6V4dGI9JzYFJ3KUJ45zLlzFjKbPrbE",
+      "cks_b64url": "SAYswrs3aDk1LMQ2R7lTiFGJJ1YtrPtwKiTtI2hP1eQ",
+      "dh0_b64url": "F4MctF96U3-FwLg3tJ49lJmwjSd2l7duLZXw60kj11A"
+    },
+    "alice_chain": {
+      "mk0_b64url": "0MuqZKYCFatK_19IXCVUm1l7i8iP6xJyySXIZWD8q8w",
+      "ck1_b64url": "_vg6ETah-qfNUJlLeIPu9qgjDK2XW3uUroDNyi5kg3Y",
+      "mk1_b64url": "Hd4EX1r21FCdAa5R3CkX1yfiG1brGABulqobCpHXvWI",
+      "ct1_b64url": "7hapQOj4yEICyIMHdoZUX1oCbRA2YE9rF8LKXnY3P8Nt4Yt1gg",
+      "ct2_b64url": "kyye5kYtwQeicZTfeuMl57Q7SVPH0Dmdfum-6vqfvGuJQ6IeXQ"
+    },
+    "bob_init": {
+      "rk_after_send_half_b64url": "X_SZqXGSQ-GxUvh2liGYVCxP6MPxRde_KrYcNUn0GaM",
+      "ckr_b64url": "SAYswrs3aDk1LMQ2R7lTiFGJJ1YtrPtwKiTtI2hP1eQ",
+      "cks_b64url": "jAnurFev2Ewo1Dxmzf-2RaKOlWYqt96bb3L2UIKo71k"
+    },
+    "bob_reply": {
+      "mk0_b64url": "fwgeBu1g72hJOJecXWXQHX6AtNw0SCDeMJ7arqfGFFg",
+      "ct3_b64url": "LhmOHAL6zrX6cwR6ACMsOS9B7PKvu5dFhHym3cbtHenUB4s"
+    },
+    "alice_after_ratchet": {
+      "ckr_b64url": "jAnurFev2Ewo1Dxmzf-2RaKOlWYqt96bb3L2UIKo71k",
+      "rk_final_b64url": "EH1q7gjmOSIWBbjf1VJ2Wen_5XWhh2Awg1mUa_kCGoA",
+      "cks_new_b64url": "xdpD-aHxSAYId47fJpVJpyE4P3xHbPNGpYukEqoh_3c"
+    }
+  }
+}
