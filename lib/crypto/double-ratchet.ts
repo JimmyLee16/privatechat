@@ -363,6 +363,32 @@ function assertCounter(n: number, what: string): void {
  * khi coi encrypt là committed; caller persist state mới trước khi dùng
  * ciphertext thật). `iv` inject được cho golden vectors.
  */
+/**
+ * Send-side key derivation THUẦN — chain advance + mk, KHÔNG encrypt.
+ * Composition đúng cho envelope v3 (RFC 003 sec.9): envelope layer là AEAD
+ * duy nhất, keyed bằng mk với AAD binding recipient device. Mutation semantics
+ * giống hệt drEncrypt: advance TRƯỚC khi coi là committed (prefer-gap-over-reuse).
+ */
+export async function drDeriveSendKey(state: DrSessionState): Promise<{
+  header: DrMessageKeys;
+  mk: Uint8Array;
+}> {
+  if (!state.cks) {
+    fail("dr-state-invalid", "không có sending chain");
+  }
+  const n = state.ns;
+  assertCounter(n, "send counter");
+  const { mk, ckNext } = await kdfChainStep(state.cks);
+  // Advance TRƯỚC khi dùng mk — nếu tầng ngoài encrypt throw thì counter vẫn
+  // đã burn, đúng nguyên tắc prefer-gap-over-reuse.
+  state.cks = ckNext;
+  state.ns += 1;
+  return {
+    header: { rpk: state.localRatchetPublicJwk, pn: state.pn, n },
+    mk,
+  };
+}
+
 export async function drEncrypt(
   state: DrSessionState,
   plaintext: Uint8Array,
@@ -374,16 +400,7 @@ export async function drEncrypt(
   ciphertext: Uint8Array;
   mk: Uint8Array;
 }> {
-  if (!state.cks) {
-    fail("dr-state-invalid", "không có sending chain");
-  }
-  const n = state.ns;
-  assertCounter(n, "send counter");
-  const { mk, ckNext } = await kdfChainStep(state.cks);
-  // Advance TRƯỚC khi encrypt — nếu encrypt throw thì counter vẫn đã burn,
-  // đúng nguyên tắc prefer-gap-over-reuse.
-  state.cks = ckNext;
-  state.ns += 1;
+  const { header, mk } = await drDeriveSendKey(state);
   const iv =
     options.iv ?? crypto.getRandomValues(new Uint8Array(12));
   if (iv.length !== 12) {
@@ -404,7 +421,7 @@ export async function drEncrypt(
     ),
   );
   return {
-    header: { rpk: state.localRatchetPublicJwk, pn: state.pn, n },
+    header,
     iv,
     ciphertext: ct,
     mk,
@@ -416,30 +433,49 @@ export async function drEncrypt(
  * cache, DH ratchet step khi rpk mới, fail-closed khi gap quá lớn hoặc cap.
  * Mutate state; caller persist trước khi render plaintext (M2-PR5/M3).
  */
-export async function drDecrypt(
+export interface DrRecvKeyResult {
+  mk: Uint8Array;
+  /**
+   * Deferred commit — CHỈ gọi sau khi AEAD open thành công ở tầng ngoài.
+   * Tampered ciphertext không được phép burn chain position của message thật
+   * hoặc xoá skipped key của message hợp lệ. Idempotent trong cùng một derive.
+   */
+  commit: () => void;
+}
+
+/**
+ * Recv-side key derivation THUẦN cho composition envelope v3: thực hiện mọi
+ * chain logic (skipped cache hit, ratchet step, regression protection, gap
+ * skip) và trả mk + deferred commit. AEAD thuộc envelope layer — caller:
+ *   1. parseEnvelopeV3 (keyless) → ratchet header
+ *   2. drDeriveRecvKey → mk + commit
+ *   3. openEnvelopeV3 với mk — nếu AEAD pass thì commit(), fail thì bỏ
+ *
+ * Mutation semantics: skip caching/ratchet step xảy ra trong derive (self-healing
+ * theo thiết kế Signal); chain advance + skipped-key deletion CHỈ trong commit.
+ */
+export async function drDeriveRecvKey(
   state: DrSessionState,
   header: DrMessageKeys,
-  iv: Uint8Array,
-  ciphertext: Uint8Array,
-  aad: Uint8Array,
   options: { injectedRatchetKeypair?: CryptoKeyPair } = {},
-): Promise<{ plaintext: Uint8Array; mk: Uint8Array }> {
+): Promise<DrRecvKeyResult> {
   assertValidPublicJwk(header.rpk, "header ratchet public JWK");
   assertCounter(header.n, "header n");
   assertCounter(header.pn, "header pn");
-  if (iv.length !== 12) {
-    fail("dr-input-invalid", "iv phải 12 bytes");
-  }
 
   // 1. Skipped cache hit — out-of-order message của chain cũ/hiện tại.
   const skipId = await skippedKeyId(header.rpk, header.n);
   const cached = state.skippedKeys.get(skipId);
   if (cached) {
-    const plaintext = await decryptWithMk(cached, iv, ciphertext, aad);
-    // Xoá sau khi decrypt THÀNH CÔNG — nếu GCM fail (tamper) thì giữ lại
-    // cho retry, tránh burn key của message hợp lệ do attacker inject.
-    state.skippedKeys.delete(skipId);
-    return { plaintext, mk: cached };
+    let committed = false;
+    return {
+      mk: cached,
+      commit: () => {
+        if (committed) return;
+        committed = true;
+        state.skippedKeys.delete(skipId);
+      },
+    };
   }
 
   // 2. Ratchet step nếu remote công bố ratchet public mới.
@@ -475,11 +511,34 @@ export async function drDecrypt(
     fail("dr-counter-invalid", "chain position lệch sau skip");
   }
   const { mk, ckNext } = await kdfChainStep(state.ckr);
+  let committed = false;
+  return {
+    mk,
+    commit: () => {
+      if (committed) return;
+      committed = true;
+      state.ckr = ckNext;
+      state.nr += 1;
+    },
+  };
+}
+
+export async function drDecrypt(
+  state: DrSessionState,
+  header: DrMessageKeys,
+  iv: Uint8Array,
+  ciphertext: Uint8Array,
+  aad: Uint8Array,
+  options: { injectedRatchetKeypair?: CryptoKeyPair } = {},
+): Promise<{ plaintext: Uint8Array; mk: Uint8Array }> {
+  if (iv.length !== 12) {
+    fail("dr-input-invalid", "iv phải 12 bytes");
+  }
+  const { mk, commit } = await drDeriveRecvKey(state, header, options);
   const plaintext = await decryptWithMk(mk, iv, ciphertext, aad);
-  // Chỉ commit chain advance sau khi GCM pass — tampered ciphertext không
-  // được phép burn chain position của message thật.
-  state.ckr = ckNext;
-  state.nr += 1;
+  // Chỉ commit sau khi GCM pass — tampered ciphertext không được phép burn
+  // chain position của message thật hoặc xoá skipped key hợp lệ.
+  commit();
   return { plaintext, mk };
 }
 

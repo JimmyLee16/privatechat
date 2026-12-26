@@ -29,11 +29,14 @@ export const DR_SKIPPED_RECORD_AAD = "privatechat/dr-skipped-key/v1";
 export const SKIPPED_KEY_TTL_MS = 14 * 24 * 60 * 60 * 1000; // RFC 003 §14.1
 
 const DB_NAME = "privatechat-dr-local";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_SESSIONS = "dr_sessions";
 const STORE_SKIPPED = "dr_skipped_keys";
 const STORE_COUNTERS = "dr_counters";
 const STORE_JOURNAL = "dr_journal";
+// v2: pairKey (device-pair canonical) → sessionId. Non-secret operational
+// metadata — pairKey vốn đã lộ pairing, encrypt thêm không bảo vệ gì.
+const STORE_PAIRS = "dr_pair_index";
 
 export type LocalStateErrorCode =
   | "localstate-input-invalid"
@@ -260,6 +263,9 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_JOURNAL)) {
         const store = db.createObjectStore(STORE_JOURNAL, { keyPath: "id" });
         store.createIndex("bySession", "sessionId", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORE_PAIRS)) {
+        db.createObjectStore(STORE_PAIRS, { keyPath: "pairKey" });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -542,4 +548,72 @@ export async function gapAdvanceSendingChain(
  *  persist dùng persistDrSession thì đã xoá trong cùng tx, không cần hàm này. */
 export function journalIdFor(sessionId: string, counter: number): string {
   return `${sessionId}:${counter}`;
+}
+
+// ---------- pair index (v2) ----------
+
+interface PairRow {
+  pairKey: string;
+  sessionId: string;
+  updatedAt: number;
+}
+
+/** Canonical pair key — deterministic cho một unordered device pair theo
+ *  direction: initiator là local device, responder là remote. KHÔNG symmetric:
+ *  (A→B) và (B→A) là hai sessions khác nhau theo thiết kế x3dh. */
+export function drPairKey(
+  localAccount: string,
+  localDevice: string,
+  remoteAccount: string,
+  remoteDevice: string,
+): string {
+  return `${localAccount}:${localDevice}:${remoteAccount}:${remoteDevice}`;
+}
+
+export async function savePairIndex(
+  pairKey: string,
+  sessionId: string,
+): Promise<void> {
+  if (!hasIDB()) return;
+  const db = await openDb();
+  try {
+    const tx = db.transaction([STORE_PAIRS], "readwrite");
+    tx.objectStore(STORE_PAIRS).put({
+      pairKey,
+      sessionId,
+      updatedAt: Date.now(),
+    } satisfies PairRow);
+    await txDone(tx);
+  } finally {
+    db.close();
+  }
+}
+
+export async function loadPairIndex(pairKey: string): Promise<string | null> {
+  if (!hasIDB()) return null;
+  const db = await openDb();
+  try {
+    const tx = db.transaction([STORE_PAIRS], "readonly");
+    const req = tx.objectStore(STORE_PAIRS).get(pairKey);
+    const row = await new Promise<PairRow | undefined>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result as PairRow | undefined);
+      req.onerror = () => reject(req.error);
+    });
+    await txDone(tx);
+    return row?.sessionId ?? null;
+  } finally {
+    db.close();
+  }
+}
+
+export async function deletePairIndex(pairKey: string): Promise<void> {
+  if (!hasIDB()) return;
+  const db = await openDb();
+  try {
+    const tx = db.transaction([STORE_PAIRS], "readwrite");
+    tx.objectStore(STORE_PAIRS).delete(pairKey);
+    await txDone(tx);
+  } finally {
+    db.close();
+  }
 }

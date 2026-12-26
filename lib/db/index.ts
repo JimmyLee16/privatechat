@@ -34,6 +34,10 @@ export interface CachedMessage {
   edited_at: string | null;
   deleted_at: string | null;
   expires_at: string | null;
+  /** v3 wire metadata (0064). Vắng mặt/1|2 = legacy sender-key rows. Dexie
+   *  schemaless cho non-indexed props — additive không cần version bump. */
+  crypto_version?: number;
+  sender_device_id?: string | null;
 }
 
 /** Cached conversation list row — preview giữ ciphertext, UI decrypt vào memory. */
@@ -82,6 +86,16 @@ export interface OutboxItem {
   /** epoch ms — flush() bỏ qua item chưa tới hạn (backoff). MAX_SAFE_INTEGER = parked */
   next_attempt_at: number;
   last_error: string | null;
+  /** v3 fan-out payload (M3-PR3). Có mặt → flush dùng msg_insert_guarded_v3.
+   *  Envelope bytes + fingerprints fix tại lúc encrypt — retry byte-identical
+   *  theo exact-retry contract của RPC. Khi v3 có mặt, ciphertext/iv/key_version
+   *  là sentinel ("", "", 0) vì fan-out không có single ciphertext. */
+  v3?: {
+    sender_device_id: string;
+    envelopes: { recipient_device_id: string; envelope_hex: string }[];
+    audience_fingerprint: string;
+    destination_fingerprint: string;
+  };
 }
 
 interface MetaRow {

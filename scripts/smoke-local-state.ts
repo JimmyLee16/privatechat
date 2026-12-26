@@ -252,7 +252,7 @@ async function main() {
       skippedKeysToSave: [{ id: "oldhash.3", mk: fakeMk }],
     });
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open("privatechat-dr-local", 1);
+      const req = indexedDB.open("privatechat-dr-local", 2);
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });

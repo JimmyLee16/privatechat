@@ -51,6 +51,7 @@ import {
   type ReceiptEvent,
 } from "../realtime/channels";
 import { showToast } from "../push/toast";
+import { m3V3ClientEnabled, prepareV3Fanout } from "../messages/v3-send";
 import { useUnlockStore } from "./unlock";
 import type { MemberRole } from "./family";
 import type {
@@ -1385,6 +1386,54 @@ export const useChatStore = create<ChatState>((set, get) => {
     const me = get().me;
     const scope = token ?? currentSessionScope(me ?? undefined);
     if (!me || !scope) throw new Error("signed_out");
+
+    // ── v3 fan-out (M3-PR3, internal flag) ──────────────────────────────────
+    // Flag ON + runtime đủ điều kiện → encrypt per-device envelopes và enqueue
+    // payload v3. Bất kỳ unavailable nào (no device keys, chưa migrate, session
+    // establish fail) đều fallback v2 sender-key — không bao giờ chặn gửi tin.
+    if (m3V3ClientEnabled() && isSessionScopeCurrent(scope)) {
+      try {
+        const serialized = JSON.stringify(
+          typeof payload === "string" ? { text: payload } : payload,
+        );
+        const fanout = await prepareV3Fanout({
+          convId,
+          msgId: id,
+          plaintextPayload: serialized,
+          messageType,
+          senderId: me,
+        });
+        if (!isSessionScopeCurrent(scope)) throw new Error("stale_chat_session");
+        if (fanout.status === "ready") {
+          await enqueue({
+            id,
+            owner_uid: me,
+            conv_id: convId,
+            sender_id: me,
+            ciphertext: "",
+            iv: "",
+            key_version: 0,
+            message_type: messageType,
+            created_at: createdAt,
+            v3: {
+              sender_device_id: fanout.senderDeviceId,
+              envelopes: fanout.envelopes.map((row) => ({
+                recipient_device_id: row.deviceId,
+                envelope_hex: row.envelopeHex,
+              })),
+              audience_fingerprint: fanout.audienceFingerprint,
+              destination_fingerprint: fanout.destinationFingerprint,
+            },
+          });
+          if (isSessionScopeCurrent(scope)) void flush(me);
+          return;
+        }
+      } catch (e) {
+        if (e instanceof Error && e.message === "stale_chat_session") throw e;
+        // fallthrough v2 — v3 failure không được chặn gửi tin
+      }
+    }
+
     const { key, keyVersion } = await mySenderKey(convId, scope);
     if (!isSessionScopeCurrent(scope)) throw new Error("stale_chat_session");
     const { ciphertext, iv } = await encryptMessage(

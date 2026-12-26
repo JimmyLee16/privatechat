@@ -60,6 +60,7 @@ import {
   sanitizeAttestation,
 } from "@/lib/keys/prf";
 import { runShadowMigration } from "@/lib/keys/shadow-migration";
+import { initV3Runtime } from "@/lib/messages/v3-runtime-init";
 
 export type UnlockPhase =
   | "idle"
@@ -417,6 +418,10 @@ export function useUnlock() {
         }).catch(() => {});
       }
       finish(pair, userId);
+      // M3-PR3 v3 runtime — load device keys + derive local state key vào
+      // memory. Fire-and-forget như shadow migration: failure → v3 unavailable
+      // → send path fallback v2, không bao giờ ảnh hưởng unlock.
+      void initV3Runtime(userId, new Uint8Array(prfOutput)).catch(() => {});
       // M1-PR6 shadow migration — fire-and-forget, không bao giờ ảnh hưởng
       // unlock result. Ticket vừa verify là step-up hợp lệ cho bootstrap.
       if (legacyPriv) {
