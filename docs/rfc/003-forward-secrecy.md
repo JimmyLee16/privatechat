@@ -367,6 +367,8 @@ Header là public authenticated metadata, không chứa plaintext:
 
 `init` chỉ bắt buộc trong first message của session. Header max 2048 bytes; implementation reject header lớn hơn, unknown critical fields, invalid counters hoặc public key malformed.
 
+**Wire encoding note (M3-PR1):** header JSON ở trên là shape conceptual. Wire encoding thật trong envelope v3 dùng **flat scalars** (parser transport của envelope-v3 strict flat-only, không nested object): `sid`/`rpk`/`pn`/`n` là ratchet group all-or-none; init group flatten thành `iek`/`ispk`/`iopk` (all-or-none, chỉ hợp lệ cùng ratchet group; `iopk` empty string = không dùng OPK). `rpk`/`iek` encode = `base64url(canonical_json(JWK))` với canonical JWK shape đúng 6 keys `{crv,ext,key_ops,kty,x,y}` — decode reject missing/extra fields để encoding injective.
+
 ### 8.4 Simultaneous session initiation
 
 Hai device có thể đồng thời initiate session với nhau. Phải có deterministic resolution để tránh fork:
@@ -413,6 +415,8 @@ AAD = UTF-8 bytes của:
   message_type, header_bytes_base64url
 })
 ```
+
+Implementation note (M3-PR1): chuỗi AAD trên được truyền làm `context_lines` của envelope-v3 seal/open. Tầng transport prepend thêm domain `privatechat/envelope-v3` + raw envelope prefix (đã chứa header bytes) vào AAD cuối — superset binding, additive strengthening, không thay đổi nội dung bind của sec.9.2.
 
 Quan trọng:
 
