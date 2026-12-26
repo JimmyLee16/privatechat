@@ -96,7 +96,14 @@ const TimelineMessageRow = memo(function TimelineMessageRow({
       )}
     >
       {locked ? (
-        <LockedBubble at={msg.created_at} own={own} deleted={msg.deleted} />
+        <LockedBubble
+          at={msg.created_at}
+          own={own}
+          deleted={msg.deleted}
+          lockReason={msg.lockReason}
+          messageId={msg.id}
+          convId={msg.conv_id}
+        />
       ) : (
         <ChatBubble
           msg={msg}

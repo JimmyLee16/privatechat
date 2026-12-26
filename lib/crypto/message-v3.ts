@@ -166,6 +166,9 @@ export interface MessageV3HeaderParams {
    *  production luôn truyền: backfill re-encrypt cần phân biệt crypto-sender
    *  khỏi application-layer author (M3-PR5). */
   sender?: { account: string; device: string };
+  /** Envelope kind — default "msg". "control" cho control channel
+   *  (RFC 003 sec.14.3): cùng ratchet protection, khác payload schema. */
+  kind?: "msg" | "control";
 }
 
 export function buildMessageV3HeaderInput(
@@ -192,7 +195,7 @@ export function buildMessageV3HeaderInput(
     }
   }
   const input: EnvelopeV3MsgHeaderInput = {
-    kind: "msg",
+    kind: params.kind ?? "msg",
     suite,
     sid: params.sessionId,
     rpk: encodeRatchetPublicJwk(params.ratchet.rpk),
@@ -347,6 +350,9 @@ export interface OpenedMessageV3 extends OpenedEnvelopeV3 {
   ratchet: DrMessageKeys;
   sessionId: string;
   init: MessageV3InitFields | undefined;
+  /** "msg" | "control" — caller route payload theo kind (control parse qua
+   *  control-v3.ts, strict, unknown type fail-closed). */
+  kind: "msg" | "control";
 }
 
 /**
@@ -362,8 +368,8 @@ export async function openMessageV3(
   options: EnvelopeV3Options = {},
 ): Promise<OpenedMessageV3> {
   const parsed = parseEnvelopeV3(envelope, options);
-  if (parsed.header.kind !== "msg") {
-    return fail("msgv3-input-invalid", "Envelope không phải kind msg");
+  if (parsed.header.kind !== "msg" && parsed.header.kind !== "control") {
+    return fail("msgv3-input-invalid", "Envelope không phải kind msg/control");
   }
   const header = parsed.header as EnvelopeV3MsgHeader;
   if (header.sid === undefined) {
@@ -387,5 +393,6 @@ export async function openMessageV3(
     },
     sessionId: header.sid,
     init: parseMessageV3Init(header),
+    kind: header.kind,
   };
 }

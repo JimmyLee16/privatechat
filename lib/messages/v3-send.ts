@@ -310,6 +310,8 @@ export async function encryptV3ToDeviceRows(args: {
   msgId: string;
   senderId: string;
   messageType: string;
+  /** Default "msg" — control channel truyền "control" (M3-PR6). */
+  kind?: "msg" | "control";
 }): Promise<
   | { status: "ready"; envelopes: { deviceId: string; envelopeHex: string }[] }
   | V3FanoutUnavailable
@@ -399,6 +401,7 @@ export async function encryptV3ToDeviceRows(args: {
       messageType: args.messageType,
       sessions: entries,
       suite: ENVELOPE_SUITE,
+      kind: args.kind ?? "msg",
     },
     ENVELOPE_OPTS,
   );

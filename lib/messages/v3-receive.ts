@@ -55,6 +55,7 @@ export class V3ReceiveError extends Error {
       | "no-session"
       | "missing-prekey"
       | "establish-failed"
+      | "gap-too-large"
       | "decrypt-failed",
     message: string,
   ) {
@@ -178,26 +179,42 @@ export function decryptV3Message(
   return run;
 }
 
-async function decryptV3MessageInner(
-  row: CachedMessage,
-  me: string,
-): Promise<string> {
-  // ── read-through encrypted local history (§10.5) ──
-  const cachedPlaintext = await readLocalContent(me, row.id).catch(() => null);
-  if (cachedPlaintext) return bytesToUtf8(cachedPlaintext);
+export interface V3DecryptCoreResult {
+  plaintext: Uint8Array;
+  cryptoSenderAccount: string;
+  cryptoSenderDevice: string;
+  sessionId: string;
+}
 
+/**
+ * Core decrypt pipeline dùng chung cho message rows và control channel
+ * (M3-PR6). Caller truyền binding inputs explicitly:
+ * - message rows: conv/msg/type từ row, certConvId = row.conv_id;
+ * - control envelopes: conv = NIL_UUID, msg = control_id, type = "control".
+ * KHÔNG đụng local content store — lifecycle đó thuộc wrapper caller.
+ */
+export async function decryptV3EnvelopeCore(args: {
+  envelopeHex: string;
+  me: string;
+  convId: string;
+  msgId: string;
+  messageType: string;
+  /** Fallback khi header thiếu sa/sd — message rows truyền row metadata. */
+  fallbackSenderAccount: string;
+  fallbackSenderDevice: string;
+  /** Conv dùng để resolve cert payloads khi cần inbound establish. */
+  certConvId: string;
+  /** Cho phép establish inbound từ init tuple. Control channel truyền false
+   *  (control không bao giờ carry init — không session = drop). */
+  allowEstablish: boolean;
+}): Promise<V3DecryptCoreResult> {
+  const { me } = args;
   const keys = getDeviceRuntimeKeys(me);
   if (!keys) throw new V3ReceiveError("no-device-keys", "chưa có device keys");
   const stateKey = getV3LocalStateKey(me);
   if (!stateKey) throw new V3ReceiveError("no-local-state-key", "chưa có state key");
-  if (!row.ciphertext) {
-    throw new V3ReceiveError("no-envelope", "không có envelope cho device này");
-  }
-  if (!row.sender_device_id) {
-    throw new V3ReceiveError("decrypt-failed", "row thiếu sender_device_id");
-  }
 
-  const envelope = hexToBytes(row.ciphertext);
+  const envelope = hexToBytes(args.envelopeHex);
   const parsed = parseEnvelopeV3(envelope, ENVELOPE_OPTS);
   const header = parsed.header as unknown as Record<string, unknown> & {
     rpk?: unknown;
@@ -214,21 +231,22 @@ async function decryptV3MessageInner(
   // Envelope cũ không có group này (internal-only, sender=author) →
   // fallback row metadata tương đương semantics.
   const cryptoSenderAccount =
-    typeof header.sa === "string" ? header.sa : row.sender_id;
+    typeof header.sa === "string" ? header.sa : args.fallbackSenderAccount;
   const cryptoSenderDevice =
-    typeof header.sd === "string" ? header.sd : row.sender_device_id;
+    typeof header.sd === "string" ? header.sd : args.fallbackSenderDevice;
 
   // ── session resolution ──────────────────────────────────────────────────
   let loaded = await loadDrSession(stateKey, sessionId);
   if (!loaded) {
     const init = parseMessageV3Init(parsed.header as never);
-    if (!init) {
+    if (!init || !args.allowEstablish) {
       // Giữa chừng chain mà chưa có session — out-of-order trước first message
-      // hoặc mất state. PR6 loss recovery xử lý; giờ locked.
+      // hoặc mất state. Control channel: control không carry init nên cũng
+      // rơi vào nhánh này (allowEstablish=false).
       throw new V3ReceiveError("no-session", "chưa có session cho envelope này");
     }
     // Inbound establish cần cert canonical bytes cả hai phía + prekey privates.
-    const devices = await fetchCertPayloads(row.conv_id);
+    const devices = await fetchCertPayloads(args.certConvId);
     const initiatorRow = devices?.find((d) => d.id === cryptoSenderDevice);
     const responderRow = devices?.find((d) => d.id === keys.deviceId);
     if (!initiatorRow || !responderRow) {
@@ -313,8 +331,18 @@ async function decryptV3MessageInner(
       n: header.n!,
     });
   } catch (e) {
-    // DrError raw (duplicate/counter-invalid/regression) → coded cho caller
-    // map LockedBubble thống nhất. Vẫn fail-closed, chỉ là shape consistency.
+    // dr-gap-too-large/dr-skipped-cap-exceeded là LOSS-RECOVERY signals
+    // (RFC sec.14.1: gap > MAX_SKIP → LockedBubble + resend/reset) — surface
+    // riêng để UX offer resend thay vì generic corrupt.
+    const drCode = (e as { code?: string }).code;
+    if (drCode === "dr-gap-too-large" || drCode === "dr-skipped-cap-exceeded") {
+      throw new V3ReceiveError(
+        "gap-too-large",
+        `derive failed: ${(e as Error).message}`,
+      );
+    }
+    // DrError raw còn lại (duplicate/counter-invalid/regression) → coded cho
+    // caller map LockedBubble thống nhất. Vẫn fail-closed.
     throw new V3ReceiveError(
       "decrypt-failed",
       `derive failed: ${(e as Error).message}`,
@@ -323,13 +351,13 @@ async function decryptV3MessageInner(
   const { mk, commit } = derived;
   const contextLines = buildMessageV3ContextLines(
     {
-      conv: row.conv_id,
-      msg: row.id,
+      conv: args.convId,
+      msg: args.msgId,
       senderAccount: cryptoSenderAccount,
       senderDevice: cryptoSenderDevice,
       recipientAccount: me,
       recipientDevice: keys.deviceId,
-      messageType: row.message_type,
+      messageType: args.messageType,
     },
     parsed.headerBytes,
   );
@@ -361,18 +389,51 @@ async function decryptV3MessageInner(
     consumedSkippedKeyIds,
   });
 
+  return {
+    plaintext: new Uint8Array(opened.plaintext),
+    cryptoSenderAccount,
+    cryptoSenderDevice,
+    sessionId,
+  };
+}
+
+async function decryptV3MessageInner(
+  row: CachedMessage,
+  me: string,
+): Promise<string> {
+  // ── read-through encrypted local history (§10.5) ──
+  const cachedPlaintext = await readLocalContent(me, row.id).catch(() => null);
+  if (cachedPlaintext) return bytesToUtf8(cachedPlaintext);
+
+  if (!row.ciphertext) {
+    throw new V3ReceiveError("no-envelope", "không có envelope cho device này");
+  }
+  if (!row.sender_device_id) {
+    throw new V3ReceiveError("decrypt-failed", "row thiếu sender_device_id");
+  }
+  const result = await decryptV3EnvelopeCore({
+    envelopeHex: row.ciphertext,
+    me,
+    convId: row.conv_id,
+    msgId: row.id,
+    messageType: row.message_type,
+    fallbackSenderAccount: row.sender_id,
+    fallbackSenderDevice: row.sender_device_id,
+    certConvId: row.conv_id,
+    allowEstablish: true,
+  });
+
   // ── store plaintext vào encrypted local history (§10.5) ──
-  const plaintextBytes = new Uint8Array(opened.plaintext);
   await storeLocalContent({
     userId: me,
     convId: row.conv_id,
     messageId: row.id,
     createdAt: row.created_at,
-    plaintextPayload: plaintextBytes,
+    plaintextPayload: result.plaintext,
     messageType: row.message_type,
   }).catch(() => "no-key" as const);
 
-  return new TextDecoder().decode(opened.plaintext);
+  return new TextDecoder().decode(result.plaintext);
 }
 
 // re-export cho caller cần pair key khi xử lý session control (PR6)

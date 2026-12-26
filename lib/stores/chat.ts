@@ -52,7 +52,11 @@ import {
 } from "../realtime/channels";
 import { showToast } from "../push/toast";
 import { m3V3ClientEnabled, prepareV3Fanout } from "../messages/v3-send";
-import { decryptV3Message, hydrateV3Envelopes } from "../messages/v3-receive";
+import {
+  decryptV3Message,
+  hydrateV3Envelopes,
+  V3ReceiveError,
+} from "../messages/v3-receive";
 import { storeLocalContent } from "../crypto/local-content";
 import { utf8ToBytes } from "../crypto/encoding";
 import { useUnlockStore } from "./unlock";
@@ -229,6 +233,16 @@ export interface Msg {
   reply_to?: string | null;
   // ── additive optional fields (contract-safe, mirror mock types A1) ──
   locked?: boolean; // decrypt fail — phân biệt với msg chỉ có attachment
+  /**
+   * Phân loại lý do locked (M3-PR6) — drive LockedBubble copy + retry affordance:
+   *   "no-copy"       — device này không có envelope copy (tin trước khi enroll)
+   *   "no-session"    — không khôi phục được session/prekey — cần peer gửi lại
+   *   "corrupt"       — AEAD/derive fail — tin lỗi hoặc bị thay đổi
+   *   "locked-device" — thiết bị chưa unlock đầy đủ (pre-unlock / thiếu device keys)
+   *   "unknown"       — lỗi khác không phân loại được
+   * undefined với v1/v2 legacy decrypt fail (không có coded error).
+   */
+  lockReason?: string;
   deleted?: boolean; // soft-deleted → "tin nhắn đã xoá"
   message_type?: string;
   /** reactions plaintext (message_reactions table) */
@@ -1017,6 +1031,38 @@ export const useChatStore = create<ChatState>((set, get) => {
 
   // ── decrypt pipeline ───────────────────────────────────────────────────────
 
+  // V3ReceiveError.code → lockReason cho LockedBubble (M3-PR6):
+  //   no-envelope                         → "no-copy" (device không có copy —
+  //     tin gửi trước khi device enroll, forward-only D06)
+  //   no-session / establish-failed /
+  //     missing-prekey                    → "no-session" (không tự khôi phục
+  //     được — cần peer resend / session reset)
+  //   decrypt-failed                      → "corrupt" (AEAD/derive fail)
+  //   no-device-keys / no-local-state-key → "locked-device" (chưa unlock đầy đủ)
+  //   error không phải V3ReceiveError     → "unknown"
+  const v3LockReason = (e: unknown): string => {
+    if (e instanceof V3ReceiveError) {
+      switch (e.code) {
+        case "no-envelope":
+          return "no-copy";
+        case "no-session":
+        case "establish-failed":
+        case "missing-prekey":
+          return "no-session";
+        case "gap-too-large":
+          return "gap";
+        case "decrypt-failed":
+          return "corrupt";
+        case "no-device-keys":
+        case "no-local-state-key":
+          return "locked-device";
+        default:
+          return "unknown";
+      }
+    }
+    return "unknown";
+  };
+
   const decryptRow = async (
     row: CachedMessage,
     token?: ChatSessionToken,
@@ -1041,7 +1087,11 @@ export const useChatStore = create<ChatState>((set, get) => {
       edited: Boolean(row.edited_at),
     };
     if (row.deleted_at) return { ...base, locked: false };
-    if (!useUnlockStore.getState().isUnlocked) return { ...base, locked: true };
+    // Chưa unlock → locked tạm thời (heal qua redecryptConv sau unlock).
+    // lockReason "locked-device" phản ánh đúng trạng thái này cho mọi version.
+    if (!useUnlockStore.getState().isUnlocked) {
+      return { ...base, locked: true, lockReason: "locked-device" };
+    }
     const attempt = async (): Promise<PlaintextPayload> => {
       const key = await senderKey(row.conv_id, row.sender_id, row.key_version);
       if (token && !isSessionScopeCurrent(token)) throw new Error("stale_chat_session");
@@ -1079,6 +1129,10 @@ export const useChatStore = create<ChatState>((set, get) => {
         sticker: p.sticker,
         game: p.game,
         locked: false,
+        // Explicit undefined — key phải TỒN TẠI để upsertMsgs spread-merge
+        // ({...old, ...m}) xoá lockReason cũ khi tin locked được heal
+        // (redecrypt sau unlock / resend thành công).
+        lockReason: undefined,
       };
     };
     // v3 fan-out decrypt (M3-PR4) — session/prekey errors map LockedBubble,
@@ -1089,8 +1143,8 @@ export const useChatStore = create<ChatState>((set, get) => {
         const plaintextJson = await decryptV3Message(row, row.owner_uid);
         if (token && !isSessionScopeCurrent(token)) return null;
         return toMsg(JSON.parse(plaintextJson) as PlaintextPayload);
-      } catch {
-        return { ...base, locked: true };
+      } catch (e) {
+        return { ...base, locked: true, lockReason: v3LockReason(e) };
       }
     }
     try {
