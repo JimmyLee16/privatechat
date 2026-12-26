@@ -36,7 +36,7 @@ export interface CachedMessage {
   expires_at: string | null;
   /** v3 wire metadata (0064). Vắng mặt/1|2 = legacy sender-key rows. Dexie
    *  schemaless cho non-indexed props — additive không cần version bump. */
-  crypto_version?: number;
+  envelope_version?: number;
   sender_device_id?: string | null;
 }
 

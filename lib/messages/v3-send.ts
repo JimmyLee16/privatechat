@@ -56,6 +56,11 @@ function localStateKey(userId: string): CryptoKey | null {
   return localStateKeyCache?.userId === userId ? localStateKeyCache.key : null;
 }
 
+/** Receive path (v3-receive) dùng chung cached key — cùng lifetime unlock. */
+export function getV3LocalStateKey(userId: string): CryptoKey | null {
+  return localStateKey(userId);
+}
+
 // ---------- server data shapes ----------
 
 interface AudienceDeviceRow {

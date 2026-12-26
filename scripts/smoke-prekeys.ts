@@ -209,7 +209,10 @@ async function main() {
   // ── 5. vault wrap/unwrap roundtrip + tamper ────────────────────────────
   const vault = emptyPrekeyVault();
   vault.spkSerial = 1;
-  vault.spk[spk.spkId] = bytesToUtf8(randomBytes(8)); // placeholder content
+  vault.spk[spk.spkId] = {
+    priv: bytesToUtf8(randomBytes(8)), // placeholder content
+    pub: spk.publicKey,
+  };
   Object.assign(vault.opk, await exportOpkPrivateEntries(batch));
   const salt = randomBytes(32);
   const kek = await derivePrekeyVaultKek(

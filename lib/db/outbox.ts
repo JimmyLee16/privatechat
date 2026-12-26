@@ -148,7 +148,7 @@ function toCached(item: OutboxItem): CachedMessage {
       edited_at: null,
       deleted_at: null,
       expires_at: null,
-      crypto_version: 3,
+      envelope_version: 3,
       sender_device_id: item.v3.sender_device_id,
     };
   }

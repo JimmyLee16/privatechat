@@ -1,5 +1,6 @@
 import { clearDeviceRuntimeKeys } from "../crypto/device-runtime";
 import { clearV3Runtime } from "../messages/v3-send";
+import { clearPrekeyVaults } from "../crypto/prekey-vault-store";
 import { create } from "zustand";
 
 // Identity key pair chỉ giữ trong memory — KHÔNG persist (plan §state).
@@ -57,6 +58,7 @@ export const useUnlockStore = create<UnlockState>((set, get) => ({
     // v3 runtime (M3-PR3): device keys + local state key memory-only.
     clearDeviceRuntimeKeys();
     clearV3Runtime();
+    clearPrekeyVaults();
     set({ isUnlocked: false, userId: null, identityKey: null });
   },
 

@@ -52,6 +52,7 @@ import {
 } from "../realtime/channels";
 import { showToast } from "../push/toast";
 import { m3V3ClientEnabled, prepareV3Fanout } from "../messages/v3-send";
+import { decryptV3Message, hydrateV3Envelopes } from "../messages/v3-receive";
 import { useUnlockStore } from "./unlock";
 import type { MemberRole } from "./family";
 import type {
@@ -1078,6 +1079,18 @@ export const useChatStore = create<ChatState>((set, get) => {
         locked: false,
       };
     };
+    // v3 fan-out decrypt (M3-PR4) — session/prekey errors map LockedBubble,
+    // không có key-cache retry semantics của v2. JSON payload parse chung
+    // toMsg pipeline với v1/v2. "me" = owner của cache copy này.
+    if (row.envelope_version === 3) {
+      try {
+        const plaintextJson = await decryptV3Message(row, row.owner_uid);
+        if (token && !isSessionScopeCurrent(token)) return null;
+        return toMsg(JSON.parse(plaintextJson) as PlaintextPayload);
+      } catch {
+        return { ...base, locked: true };
+      }
+    }
     try {
       return toMsg(await attempt());
     } catch {
@@ -1102,7 +1115,11 @@ export const useChatStore = create<ChatState>((set, get) => {
     return msgs.filter((m): m is Msg => m !== null);
   };
 
-  type RemoteMessageRow = MessageRow & { expires_at?: string | null };
+  type RemoteMessageRow = MessageRow & {
+    expires_at?: string | null;
+    envelope_version?: number;
+    sender_device_id?: string | null;
+  };
   const normalizeRemote = (
     r: RemoteMessageRow,
     ownerUid: string,
@@ -1121,6 +1138,8 @@ export const useChatStore = create<ChatState>((set, get) => {
       edited_at: r.edited_at ?? null,
       deleted_at: r.deleted_at ?? null,
       expires_at: r.expires_at ?? null,
+      envelope_version: r.envelope_version ?? 2,
+      sender_device_id: r.sender_device_id ?? null,
     };
   };
   const normalizeRemoteRows = (
@@ -1198,6 +1217,13 @@ export const useChatStore = create<ChatState>((set, get) => {
     if (!row) {
       purgeMessageEverywhere(convId, remote.id, token);
       return;
+    }
+    // v3: await hydration TRƯỚC decryptRow bên dưới — envelope fetch là điều
+    // kiện decrypt được. v1/v2 fire-and-forget như cũ.
+    if (m3V3ClientEnabled() && row.envelope_version === 3) {
+      if (!isSessionScopeCurrent(token)) return;
+      await hydrateV3Envelopes([row], me);
+      if (!isSessionScopeCurrent(token)) return;
     }
     void cacheMessages([row]);
     bumpLastSeen(convId, row.created_at, row.id, token);
@@ -1511,7 +1537,33 @@ export const useChatStore = create<ChatState>((set, get) => {
     let preview: string | null = null;
     let previewLocked = false;
     if (!row.deleted_at && useUnlockStore.getState().isUnlocked) {
-      try {
+      if (row.envelope_version === 3) {
+        // v3 preview — cùng payload JSON shape như v2, failure → previewLocked.
+        // Fallthrough xuống shared tail (reorder + Dexie cache) như v2.
+        try {
+          const plaintextJson = await decryptV3Message(row, row.owner_uid);
+          const p = JSON.parse(plaintextJson) as PlaintextPayload;
+          if (!isSessionScopeCurrent(scope) || isMessageExpired(row.expires_at)) return;
+          preview =
+            p.text ??
+            (p.sticker
+              ? "🏷️ Nhãn dán"
+              : p.game
+                ? gamePreviewText(p.game)
+                : p.sys
+                  ? sysPreviewText(row.sender_id, p.sys, convId)
+                : p.attachments?.length
+                  ? p.attachments[0].mime?.startsWith("audio/")
+                    ? "🎤 Tin nhắn thoại"
+                    : p.attachments[0].mime?.startsWith("image/")
+                      ? "🖼️ Ảnh"
+                      : "📎 Tệp đính kèm"
+                  : null);
+        } catch {
+          if (!isSessionScopeCurrent(scope)) return;
+          previewLocked = true;
+        }
+      } else try {
         const key = await senderKey(row.conv_id, row.sender_id, row.key_version);
         const p = await decryptMessage(key, row.ciphertext, row.iv, rowAAD(row));
         if (!isSessionScopeCurrent(scope) || isMessageExpired(row.expires_at)) return;
@@ -1793,6 +1845,7 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     const cached = normalizeRemoteRows([...byId.values()], scope.uid);
     if (cached.length) {
+      if (m3V3ClientEnabled()) await hydrateV3Envelopes(cached, scope.uid);
       await cacheMessages(cached);
       const msgs = await decryptRows(cached, scope);
       upsertMsgs(convId, msgs, scope);
