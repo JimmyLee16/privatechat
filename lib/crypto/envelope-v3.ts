@@ -77,6 +77,23 @@ export interface EnvelopeV3MsgHeader {
   kind: "msg";
   suite: string;
   v: 3;
+  /**
+   * Ratchet group (RFC 003 \u00a78.3, flat scalar encoding) — all-or-none:
+   * sid = session id b64url, rpk = b64url(canonical JSON ratchet public JWK),
+   * pn/n = chain counters. Vắng mặt toàn bộ = generic msg không ratchet.
+   */
+  sid?: string;
+  rpk?: string;
+  pn?: number;
+  n?: number;
+  /**
+   * X3DH init group — all-or-none, chỉ hợp lệ khi ratchet group hiện diện.
+   * iek = b64url(canonical JSON ephemeral public JWK), ispk = signed prekey
+   * id, iopk = one-time prekey id (empty string = không dùng OPK).
+   */
+  iek?: string;
+  ispk?: string;
+  iopk?: string;
 }
 
 export interface EnvelopeV3KeywrapHeader {
@@ -99,6 +116,15 @@ export interface EnvelopeV3MsgHeaderInput {
   /** Optional vì output fixed là AES-256-GCM/v=3; nếu truyền thì phải đúng. */
   dem?: "AES-256-GCM";
   v?: 3;
+  /** Ratchet group — all-or-none (xem EnvelopeV3MsgHeader). */
+  sid?: string;
+  rpk?: string;
+  pn?: number;
+  n?: number;
+  /** Init group — all-or-none, requires ratchet group. */
+  iek?: string;
+  ispk?: string;
+  iopk?: string;
 }
 
 export interface EnvelopeV3KeywrapHeaderInput {
@@ -535,6 +561,59 @@ function validateArtifactString(artifact: string): void {
   }
 }
 
+function expectB64urlField(
+  object: Record<string, JsonScalar>,
+  field: string,
+): string {
+  const value = expectStringField(object, field);
+  if (!/^[A-Za-z0-9_-]+$/.test(value) || value.length > 2048) {
+    return fail(
+      "envelope-header-wrong-type",
+      `Header field ${field} phải là base64url không padding non-empty`,
+    );
+  }
+  return value;
+}
+
+function expectPrekeyIdField(
+  object: Record<string, JsonScalar>,
+  field: string,
+  allowEmpty = false,
+): string {
+  const value = expectStringField(object, field);
+  if (!/^[A-Za-z0-9_-]*$/.test(value) || value.length > 128) {
+    return fail(
+      "envelope-header-wrong-type",
+      `Header field ${field} phải là prekey id base64url-safe`,
+    );
+  }
+  if (!allowEmpty && value.length === 0) {
+    return fail(
+      "envelope-header-wrong-type",
+      `Header field ${field} không được rỗng`,
+    );
+  }
+  return value;
+}
+
+function expectCounterField(
+  object: Record<string, JsonScalar>,
+  field: string,
+): number {
+  const value = object[field];
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 0
+  ) {
+    return fail(
+      "envelope-header-wrong-type",
+      `Header field ${field} phải là counter non-negative safe integer`,
+    );
+  }
+  return value;
+}
+
 function validateHeaderSchema(
   object: Record<string, JsonScalar>,
 ): EnvelopeV3Header {
@@ -554,7 +633,30 @@ function validateHeaderSchema(
   }
 
   if (kindValue === "msg") {
-    expectKeys(keys, ["dem", "kind", "suite", "v"]);
+    const baseKeys = ["dem", "kind", "suite", "v"];
+    const ratchetKeys = ["dem", "kind", "n", "pn", "rpk", "sid", "suite", "v"];
+    const initKeys = [
+      "dem",
+      "iek",
+      "iopk",
+      "ispk",
+      "kind",
+      "n",
+      "pn",
+      "rpk",
+      "sid",
+      "suite",
+      "v",
+    ];
+    const keySig = keys.join(",");
+    const isRatchet = keySig === ratchetKeys.join(",");
+    const isInit = keySig === initKeys.join(",");
+    if (!isRatchet && !isInit && keySig !== baseKeys.join(",")) {
+      return fail(
+        "envelope-header-unknown-field",
+        "msg header fields phải là base, base+ratchet group (all-or-none) hoặc base+ratchet+init group",
+      );
+    }
     const dem = expectStringField(object, "dem");
     if (dem !== "AES-256-GCM") {
       return fail(
@@ -562,12 +664,24 @@ function validateHeaderSchema(
         "msg dem hiện chỉ hỗ trợ AES-256-GCM",
       );
     }
-    return {
+    const header: EnvelopeV3MsgHeader = {
       dem,
       kind: "msg",
       suite: expectStringField(object, "suite"),
       v: expectV3(object),
     };
+    if (isRatchet || isInit) {
+      header.sid = expectB64urlField(object, "sid");
+      header.rpk = expectB64urlField(object, "rpk");
+      header.pn = expectCounterField(object, "pn");
+      header.n = expectCounterField(object, "n");
+    }
+    if (isInit) {
+      header.iek = expectB64urlField(object, "iek");
+      header.ispk = expectPrekeyIdField(object, "ispk");
+      header.iopk = expectPrekeyIdField(object, "iopk", true);
+    }
+    return header;
   }
 
   expectKeys(keys, [
@@ -614,6 +728,21 @@ function canonicalizeHeader(header: EnvelopeV3Header): string {
           kind: header.kind,
           suite: header.suite,
           v: header.v,
+          ...(header.sid !== undefined
+            ? {
+                n: header.n!,
+                pn: header.pn!,
+                rpk: header.rpk,
+                sid: header.sid,
+              }
+            : {}),
+          ...(header.iek !== undefined
+            ? {
+                iek: header.iek,
+                iopk: header.iopk!,
+                ispk: header.ispk!,
+              }
+            : {}),
         }
       : {
           artifact: header.artifact,
@@ -699,12 +828,53 @@ export function buildCanonicalHeaderV3(
 
   let header: EnvelopeV3Header;
   if (input.kind === "msg") {
+    const ratchetPresent = [input.sid, input.rpk, input.pn, input.n].some(
+      (value) => value !== undefined,
+    );
+    const ratchetComplete = [input.sid, input.rpk, input.pn, input.n].every(
+      (value) => value !== undefined,
+    );
+    if (ratchetPresent && !ratchetComplete) {
+      return fail(
+        "envelope-input-invalid",
+        "Ratchet group (sid/rpk/pn/n) phải all-or-none",
+      );
+    }
+    const initPresent = [input.iek, input.ispk, input.iopk].some(
+      (value) => value !== undefined,
+    );
+    const initComplete = [input.iek, input.ispk, input.iopk].every(
+      (value) => value !== undefined,
+    );
+    if (initPresent && !initComplete) {
+      return fail(
+        "envelope-input-invalid",
+        "Init group (iek/ispk/iopk) phải all-or-none",
+      );
+    }
+    if (initPresent && !ratchetComplete) {
+      return fail(
+        "envelope-input-invalid",
+        "Init group chỉ hợp lệ cùng ratchet group đầy đủ",
+      );
+    }
     header = {
       dem: "AES-256-GCM",
       kind: "msg",
       suite: suite.id,
       v: 3,
+      ...(ratchetComplete
+        ? { sid: input.sid, rpk: input.rpk, pn: input.pn, n: input.n }
+        : {}),
+      ...(initComplete
+        ? { iek: input.iek, ispk: input.ispk, iopk: input.iopk }
+        : {}),
     };
+    // Chạy qua cùng strict schema của read path để write không bao giờ emit
+    // shape mà read reject (field charset/counter validation chung).
+    validateHeaderSchema(
+      parseFlatJsonObjectStrict(canonicalizeHeader(header)),
+    );
   } else if (input.kind === "keywrap") {
     const artifact = input.artifact ?? "";
     const kem = input.kem ?? suite.establishment.algorithm;
