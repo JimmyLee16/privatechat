@@ -202,8 +202,12 @@ export async function generateOpkBatch(count = OPK_BATCH_SIZE): Promise<Generate
 // PBKDF2 600k per key. Vault key = KEK memory-only do caller cung cấp.
 
 export interface PrekeyVaultPlaintext {
-  /** spkId → pkcs8 base64url. Chỉ giữ serial mới nhất + trước đó trong grace. */
-  spk: Record<string, string>;
+  /** spkId → private pkcs8 base64url + public JWK. Public half cần cho DR
+   *  responder bootstrap (establishInboundSession) — private import non-
+   *  extractable nên không derive ngược được, phải giữ cạnh nhau. Public key
+   *  không secret nên không làm tăng exposure của vault. Chỉ giữ serial mới
+   *  nhất + trước đó trong grace. */
+  spk: Record<string, { priv: string; pub: IdentityPublicJwk }>;
   /** opkId → pkcs8 base64url; xoá khi server báo consumed hết hoặc rotated out. */
   opk: Record<string, string>;
   /** Serial SPK hiện tại — monotonic per device, chống replay rotation. */

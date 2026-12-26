@@ -9,7 +9,9 @@
 
 import { loadDeviceRuntimeKeys } from "../crypto/device-runtime";
 import { deriveLocalStateKey } from "../crypto/local-state";
+import { initPrekeyVault, clearPrekeyVaults } from "../crypto/prekey-vault-store";
 import { cacheV3LocalStateKey } from "./v3-send";
+import { ensurePrekeysPublished } from "./v3-prekey-publish";
 
 export async function initV3Runtime(
   userId: string,
@@ -22,5 +24,16 @@ export async function initV3Runtime(
   if (!keys) return "no-device-identity";
   const stateKey = await deriveLocalStateKey(prfOutput);
   cacheV3LocalStateKey(userId, stateKey);
+  // Vault unwrap cùng secret — failure không chặn runtime (inbound establish
+  // sẽ locked thay vì crash app). Publish fire-and-forget sau đó.
+  try {
+    await initPrekeyVault(userId, { kind: "prf", output: prfOutput });
+    void ensurePrekeysPublished(userId).catch(() => {});
+  } catch {
+    // vault unwrap fail (tamper/secret mismatch) — inbound unavailable
+  }
   return "ready";
 }
+
+export { clearPrekeyVaults };
+
