@@ -106,6 +106,9 @@ export const GUARDED_STALE_REASONS = new Set([
   "sender_key_version_stale",
   "sender_key_wrap_coverage",
   "sender_key_stale",
+  // v3 (0064): device set đổi giữa encrypt và insert — park, resend sẽ
+  // re-resolve + re-encrypt ở M3-PR6 control path.
+  "destination_fingerprint_mismatch",
 ]);
 
 function isPermanentError(err: { code?: string; message?: string }): boolean {
@@ -126,6 +129,29 @@ function isPermanentError(err: { code?: string; message?: string }): boolean {
 }
 
 function toCached(item: OutboxItem): CachedMessage {
+  if (item.v3) {
+    // v3: cache envelope self-copy (recipient = sender device) — decrypt path
+    // thuộc M3-PR4. ciphertext ở đây là hex envelope, KHÔNG phải base64 wire.
+    const ownCopy = item.v3.envelopes.find(
+      (row) => row.recipient_device_id === item.v3?.sender_device_id,
+    );
+    return {
+      id: item.id,
+      owner_uid: item.owner_uid,
+      conv_id: item.conv_id,
+      sender_id: item.sender_id,
+      ciphertext: ownCopy?.envelope_hex ?? "",
+      iv: "",
+      key_version: 0,
+      message_type: item.message_type,
+      created_at: item.created_at,
+      edited_at: null,
+      deleted_at: null,
+      expires_at: null,
+      crypto_version: 3,
+      sender_device_id: item.v3.sender_device_id,
+    };
+  }
   return {
     id: item.id,
     owner_uid: item.owner_uid,
@@ -180,6 +206,80 @@ async function attempt(
   // coverage trong transaction của msg_insert_guarded (table locks + P2001)
   // nên không còn TOCTOU giữa preflight và insert. Exact retry sau rotation
   // vẫn OK vì RPC trả already_present trước mọi current-audience rejection.
+  if (item.v3) {
+    // v3 fan-out: fingerprints + envelope bytes fix tại lúc encrypt — retry
+    // byte-identical, KHÔNG recompute snapshot (envelopes bind device set tại
+    // encrypt time; recompute vô nghĩa và phá exact-retry byte equality).
+    // RPC chưa có trong generated types vì migration 0064 chưa apply —
+    // untyped cast theo pattern lib/keys/devices.ts.
+    interface V3RpcResult {
+      status: "inserted" | "already_present" | "stale" | "conflict" | "rejected";
+      reason: string | null;
+    }
+    const rpcV3 = getSupabase().rpc as unknown as (
+      fn: "msg_insert_guarded_v3",
+      args: Record<string, unknown>,
+    ) => {
+      abortSignal: (signal: AbortSignal) => Promise<{
+        data: V3RpcResult | null;
+        error: { code?: string; message?: string } | null;
+      }>;
+    };
+    const { data: v3Data, error: v3Error } = await rpcV3(
+      "msg_insert_guarded_v3",
+      {
+        p_id: item.id,
+        p_conversation_id: item.conv_id,
+        p_message_type: item.message_type,
+        p_created_at: item.created_at,
+        p_sender_device_id: item.v3.sender_device_id,
+        p_envelopes: item.v3.envelopes,
+        p_expected_audience_fingerprint: item.v3.audience_fingerprint,
+        p_expected_destination_fingerprint: item.v3.destination_fingerprint,
+      },
+    ).abortSignal(signal);
+    if (!isOutboxScopeCurrent(ownerUid, epoch)) return;
+    if (!v3Error && v3Data) {
+      if (v3Data.status === "inserted" || v3Data.status === "already_present") {
+        if (item.local_id != null) await db.outbox.delete(item.local_id);
+        if (!isOutboxScopeCurrent(ownerUid, epoch)) return;
+        await cacheMessages([toCached(item)]);
+        if (!isOutboxScopeCurrent(ownerUid, epoch)) return;
+        void fetch("/api/messages/notify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            conv_id: item.conv_id,
+            type: "message",
+            message_id: item.id,
+            event_id: `message:${item.id}`,
+          }),
+          signal,
+        }).catch(() => {});
+        emit({ type: "sent", item });
+        return;
+      }
+      // stale/conflict/rejected → park như v2. Re-encrypt-on-resend thuộc PR6.
+      await handleAttemptError(item, ownerUid, epoch, {
+        code:
+          v3Data.status === "stale"
+            ? "guarded_stale"
+            : v3Data.status === "conflict"
+              ? "guarded_conflict"
+              : "42501",
+        message: v3Data.reason ?? v3Data.status,
+      });
+      return;
+    }
+    await handleAttemptError(
+      item,
+      ownerUid,
+      epoch,
+      v3Error ?? { message: "outbox_failed" },
+    );
+    return;
+  }
+
   const snapshot = await getMessageAudienceSnapshot(
     item.conv_id,
     item.sender_id,
