@@ -40,7 +40,43 @@ export async function initV3Runtime(
   } catch {
     // vault unwrap fail (tamper/secret mismatch) — inbound unavailable
   }
+  // Control channel drain (M3-PR6): xử lý resend_request/session_reset pending
+  // từ trước. Fire-and-forget — control là best-effort recovery machinery.
+  void import("./v3-control")
+    .then((m) => m.processV3ControlEnvelopes(userId))
+    .catch(() => {});
+  startControlRealtime(userId, keys.deviceId);
   return "ready";
+}
+
+// Control channel trigger: KHÔNG thể dùng postgres_changes vì
+// control_envelopes zero client policies (RLS chặn cả realtime row events —
+// xem 0067 migration notes). Thay vào đó poll nhẹ 45s trong lúc unlocked +
+// drain-on-init. Latency chấp nhận được cho recovery machinery; fetch RPC
+// chỉ trả rows của device nên chi phí nhỏ.
+let controlPollTimer: ReturnType<typeof setInterval> | null = null;
+const CONTROL_POLL_MS = 45_000;
+
+function startControlRealtime(userId: string, deviceId: string): void {
+  void deviceId; // poll không cần filter phía client — RPC scope theo device
+  stopControlRealtime();
+  controlPollTimer = setInterval(() => {
+    void import("./v3-control")
+      .then((m) => m.processV3ControlEnvelopes(userId))
+      .catch(() => {});
+  }, CONTROL_POLL_MS);
+}
+
+function stopControlRealtime(): void {
+  if (controlPollTimer) {
+    clearInterval(controlPollTimer);
+    controlPollTimer = null;
+  }
+}
+
+/** Gỡ realtime control subscription — gọi từ lock path cùng clearV3Runtime. */
+export function stopV3ControlRealtime(): void {
+  stopControlRealtime();
 }
 
 export { clearPrekeyVaults, clearLocalContentKeys };

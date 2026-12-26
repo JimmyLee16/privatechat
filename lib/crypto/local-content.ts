@@ -253,6 +253,51 @@ export async function readLocalContent(
   return decryptPayload(key, userId, messageId, row.ciphertext, row.iv);
 }
 
+export interface LocalContentRecord {
+  messageId: string;
+  convId: string;
+  createdAt: string;
+  plaintextPayload: Uint8Array;
+  messageType: string;
+}
+
+/**
+ * Đọc một record đầy đủ (metadata + plaintext) theo message id. Cần cho
+ * loss-recovery resend (M3-PR6): re-encrypt phải giữ đúng conv/message_type
+ * gốc trong AAD, và plaintext chỉ tồn tại ở store này (FS).
+ */
+export async function readLocalContentRecord(
+  userId: string,
+  messageId: string,
+): Promise<LocalContentRecord | null> {
+  if (!hasIDB()) return null;
+  const key = getLocalContentKey(userId);
+  if (!key) return null;
+  const db = await openDb();
+  let row: ContentRow | undefined;
+  try {
+    const tx = db.transaction([STORE], "readonly");
+    const req = tx.objectStore(STORE).get(`${userId}:${messageId}`);
+    row = await new Promise<ContentRow | undefined>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result as ContentRow | undefined);
+      req.onerror = () => reject(req.error);
+    });
+    await txDone(tx);
+  } finally {
+    db.close();
+  }
+  if (!row) return null;
+  const plaintext = await decryptPayload(key, userId, messageId, row.ciphertext, row.iv);
+  if (!plaintext) return null;
+  return {
+    messageId: row.message_id,
+    convId: row.conv_id,
+    createdAt: row.created_at,
+    plaintextPayload: plaintext,
+    messageType: row.message_type,
+  };
+}
+
 export interface LocalContentEntry {
   messageId: string;
   createdAt: string;

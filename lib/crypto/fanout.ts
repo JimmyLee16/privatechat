@@ -53,6 +53,10 @@ export interface FanoutEncryptInput {
   /** Sessions keyed theo recipient deviceId — phải cover đúng set recipient. */
   sessions: readonly FanoutSessionEntry[];
   suite: string;
+  /** Envelope kind — default "msg". Control channel (M3-PR6) truyền "control":
+   *  caller bind conv=NIL_UUID + msg=control-id random ổn định per logical
+   *  control message + messageType="control" (không có conversation semantics). */
+  kind?: "msg" | "control";
 }
 
 export interface FanoutDeviceResult {
@@ -122,6 +126,7 @@ export async function encryptFanout(
           init: session.pendingInit ?? undefined,
           // Crypto-sender thật — backfill re-encrypt khác author gốc (M3-PR5).
           sender: { account: input.senderAccount, device: input.senderDevice },
+          kind: input.kind ?? "msg",
         },
         binding,
       },

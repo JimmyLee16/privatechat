@@ -74,7 +74,7 @@ function fail(code: EnvelopeV3ErrorCode, message: string): never {
 
 export interface EnvelopeV3MsgHeader {
   dem: "AES-256-GCM";
-  kind: "msg";
+  kind: "msg" | "control";
   suite: string;
   v: 3;
   /**
@@ -115,7 +115,7 @@ export type EnvelopeV3Header =
   | EnvelopeV3KeywrapHeader;
 
 export interface EnvelopeV3MsgHeaderInput {
-  kind: "msg";
+  kind: "msg" | "control";
   suite: EnvelopeV3SuiteRef;
   /** Optional vì output fixed là AES-256-GCM/v=3; nếu truyền thì phải đúng. */
   dem?: "AES-256-GCM";
@@ -632,14 +632,18 @@ function validateHeaderSchema(
       "Header field kind là required string",
     );
   }
-  if (kindValue !== "msg" && kindValue !== "keywrap") {
+  if (kindValue !== "msg" && kindValue !== "keywrap" && kindValue !== "control") {
     return fail(
       "envelope-kind-unsupported",
       `Envelope kind không được hỗ trợ: ${kindValue}`,
     );
   }
 
-  if (kindValue === "msg") {
+  // control share CHÍNH XÁC cấu trúc header với msg (base + ratchet group +
+  // optional init/sender groups) — khác biệt duy nhất là payload schema
+  // application-layer (RFC 003 §9.3). Ratchet group BẮT BUỘC cho control vì
+  // control messages advance cùng DR chain với msg.
+  if (kindValue === "msg" || kindValue === "control") {
     const baseKeys = ["dem", "kind", "suite", "v"];
     const ratchetKeys = ["dem", "kind", "n", "pn", "rpk", "sid", "suite", "v"];
     const initKeys = [
@@ -674,6 +678,12 @@ function validateHeaderSchema(
         "msg header fields phải là base, base+ratchet group (all-or-none) hoặc base+ratchet+init group",
       );
     }
+    if (kindValue === "control" && !isRatchet && !isInit) {
+      return fail(
+        "envelope-input-invalid",
+        "control header bắt buộc ratchet group — control messages ride DR chain",
+      );
+    }
     const dem = expectStringField(object, "dem");
     if (dem !== "AES-256-GCM") {
       return fail(
@@ -683,7 +693,7 @@ function validateHeaderSchema(
     }
     const header: EnvelopeV3MsgHeader = {
       dem,
-      kind: "msg",
+      kind: kindValue as "msg" | "control",
       suite: expectStringField(object, "suite"),
       v: expectV3(object),
     };
@@ -743,8 +753,17 @@ function validateHeaderSchema(
 
 function canonicalizeHeader(header: EnvelopeV3Header): string {
   const scalar: Record<string, JsonScalar> =
-    header.kind === "msg"
+    header.kind === "keywrap"
       ? {
+          artifact: header.artifact,
+          dem: header.dem,
+          kem: header.kem,
+          kind: header.kind,
+          recipient: header.recipient,
+          suite: header.suite,
+          v: header.v,
+        }
+      : {
           dem: header.dem,
           kind: header.kind,
           suite: header.suite,
@@ -770,15 +789,6 @@ function canonicalizeHeader(header: EnvelopeV3Header): string {
                 sd: header.sd!,
               }
             : {}),
-        }
-      : {
-          artifact: header.artifact,
-          dem: header.dem,
-          kem: header.kem,
-          kind: header.kind,
-          recipient: header.recipient,
-          suite: header.suite,
-          v: header.v,
         };
   const sorted: Record<string, JsonScalar> = {};
   for (const key of Object.keys(scalar).sort()) sorted[key] = scalar[key];
@@ -854,7 +864,7 @@ export function buildCanonicalHeaderV3(
   validateOptionalFixedFields(input);
 
   let header: EnvelopeV3Header;
-  if (input.kind === "msg") {
+  if (input.kind === "msg" || input.kind === "control") {
     const ratchetPresent = [input.sid, input.rpk, input.pn, input.n].some(
       (value) => value !== undefined,
     );
@@ -899,9 +909,15 @@ export function buildCanonicalHeaderV3(
         "Sender identity group chỉ hợp lệ cùng ratchet group đầy đủ",
       );
     }
+    if (input.kind === "control" && !ratchetComplete) {
+      return fail(
+        "envelope-input-invalid",
+        "control header bắt buộc ratchet group — control messages ride DR chain",
+      );
+    }
     header = {
       dem: "AES-256-GCM",
-      kind: "msg",
+      kind: input.kind,
       suite: suite.id,
       v: 3,
       ...(ratchetComplete
