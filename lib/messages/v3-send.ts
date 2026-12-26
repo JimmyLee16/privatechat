@@ -63,7 +63,7 @@ export function getV3LocalStateKey(userId: string): CryptoKey | null {
 
 // ---------- server data shapes ----------
 
-interface AudienceDeviceRow {
+export interface AudienceDeviceRow {
   id: string;
   user_id: string;
   suite: string;
@@ -74,7 +74,7 @@ interface AudienceDeviceRow {
   status: string;
 }
 
-interface AudienceResponse {
+export interface AudienceResponse {
   member_user_ids: string[];
   oversight_parent_user_ids: string[];
   devices: AudienceDeviceRow[];
@@ -113,7 +113,7 @@ export interface V3FanoutUnavailable {
 
 export type V3FanoutResult = V3FanoutReady | V3FanoutUnavailable;
 
-async function fetchAudience(convId: string): Promise<AudienceResponse | null> {
+export async function fetchV3Audience(convId: string): Promise<AudienceResponse | null> {
   const res = await fetch(
     `/api/messages/v3/audience-devices?conv=${convId}`,
     { cache: "no-store" },
@@ -222,7 +222,7 @@ async function prepareV3FanoutInner(args: {
 
   let audience: AudienceResponse | null;
   try {
-    audience = await fetchAudience(args.convId);
+    audience = await fetchV3Audience(args.convId);
   } catch (e) {
     return {
       status: "unavailable",
@@ -255,13 +255,72 @@ async function prepareV3FanoutInner(args: {
   if (!ownRow) return { status: "unavailable", reason: "missing-own-cert" };
   const ownCertBytes = encodeDeviceCertPayloadV1(ownRow.certificate_payload);
 
+  const encResult = await encryptV3ToDeviceRows({
+    keys,
+    stateKey,
+    ownCertBytes,
+    // Rows resolve trước — device vừa revoke giữa fetch và resolve bị loại
+    // khỏi list (undefined bị filter), giữ nguyên semantics skip của loop cũ.
+    deviceRows: resolution.recipientDeviceIds
+      .map((id) => audience.devices.find((row) => row.id === id))
+      .filter((row): row is AudienceDeviceRow => row !== undefined),
+    aikByUser,
+    plaintextBytes: utf8ToBytes(args.plaintextPayload),
+    convId: args.convId,
+    msgId: args.msgId,
+    senderId: args.senderId,
+    messageType: args.messageType,
+  });
+  if (encResult.status !== "ready") return encResult;
+
+  return {
+    status: "ready",
+    senderDeviceId: keys.deviceId,
+    envelopes: encResult.envelopes,
+    audienceFingerprint: await audienceFingerprintV3(resolution.audienceCanonical),
+    destinationFingerprint: await destinationFingerprintV3(
+      resolution.destinationCanonical,
+    ),
+  };
+}
+
+/**
+ * Journal-safe encrypt tới một device set explicit — extraction của fanout
+ * inner loop (M3-PR5) để backfill reuse. Backfill KHÔNG đi qua recipient
+ * resolution full audience mà target exact devices của một user cụ thể.
+ *
+ * Invariants giữ nguyên từ send path:
+ * - reserve counter TRƯỚC encrypt, gap-advance crash positions, fail-closed
+ *   khi journal diverged;
+ * - persist session + consume journal TRƯỚC khi envelopes rời module — crash
+ *   sau đó để lại counter gap (skip cache xử lý), không bao giờ key reuse;
+ * - caller chịu trách nhiệm same-tab serialization (sendChain/backfillChain).
+ */
+export async function encryptV3ToDeviceRows(args: {
+  keys: DeviceRuntimeKeys;
+  stateKey: CryptoKey;
+  ownCertBytes: Uint8Array;
+  deviceRows: AudienceDeviceRow[];
+  aikByUser: Map<
+    string,
+    { user_id: string; account_key_epoch: number; active_aik_public_key: unknown }
+  >;
+  plaintextBytes: Uint8Array;
+  convId: string;
+  msgId: string;
+  senderId: string;
+  messageType: string;
+}): Promise<
+  | { status: "ready"; envelopes: { deviceId: string; envelopeHex: string }[] }
+  | V3FanoutUnavailable
+> {
+  const { keys, stateKey, ownCertBytes } = args;
   const entries: FanoutSessionEntry[] = [];
   // journal ids cần consume khi persist — keyed theo deviceId.
   const journalConsumption = new Map<string, string[]>();
-  for (const deviceId of resolution.recipientDeviceIds) {
-    const deviceRow = audience.devices.find((row) => row.id === deviceId);
-    if (!deviceRow) continue; // device vừa revoke giữa fetch và resolve — skip
-    const aikRow = aikByUser.get(deviceRow.user_id);
+  for (const deviceRow of args.deviceRows) {
+    const deviceId = deviceRow.id;
+    const aikRow = args.aikByUser.get(deviceRow.user_id);
     if (!aikRow?.active_aik_public_key) {
       return { status: "unavailable", reason: "missing-aik", detail: deviceRow.user_id };
     }
@@ -332,7 +391,7 @@ async function prepareV3FanoutInner(args: {
 
   const fanout = await encryptFanout(
     {
-      plaintext: utf8ToBytes(args.plaintextPayload),
+      plaintext: args.plaintextBytes,
       conv: args.convId,
       msg: args.msgId,
       senderAccount: args.senderId,
@@ -358,15 +417,10 @@ async function prepareV3FanoutInner(args: {
 
   return {
     status: "ready",
-    senderDeviceId: keys.deviceId,
     envelopes: fanout.envelopes.map((row) => ({
       deviceId: row.deviceId,
       envelopeHex: bytesToHex(row.envelope),
     })),
-    audienceFingerprint: await audienceFingerprintV3(resolution.audienceCanonical),
-    destinationFingerprint: await destinationFingerprintV3(
-      resolution.destinationCanonical,
-    ),
   };
 }
 

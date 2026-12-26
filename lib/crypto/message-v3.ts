@@ -162,6 +162,10 @@ export interface MessageV3HeaderParams {
   sessionId: string;
   ratchet: DrMessageKeys;
   init?: MessageV3InitFields;
+  /** Sender identity group — crypto-sender THẬT (lowercase uuid). Fanout
+   *  production luôn truyền: backfill re-encrypt cần phân biệt crypto-sender
+   *  khỏi application-layer author (M3-PR5). */
+  sender?: { account: string; device: string };
 }
 
 export function buildMessageV3HeaderInput(
@@ -182,6 +186,11 @@ export function buildMessageV3HeaderInput(
   ) {
     return fail("msgv3-input-invalid", "Ratchet counters phải non-negative");
   }
+  if (params.sender !== undefined) {
+    if (!UUID_RE.test(params.sender.account) || !UUID_RE.test(params.sender.device)) {
+      return fail("msgv3-input-invalid", "sender account/device phải là lowercase uuid");
+    }
+  }
   const input: EnvelopeV3MsgHeaderInput = {
     kind: "msg",
     suite,
@@ -189,6 +198,9 @@ export function buildMessageV3HeaderInput(
     rpk: encodeRatchetPublicJwk(params.ratchet.rpk),
     pn: params.ratchet.pn,
     n: params.ratchet.n,
+    ...(params.sender !== undefined
+      ? { sa: params.sender.account, sd: params.sender.device }
+      : {}),
   };
   if (params.init !== undefined) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(params.init.spk)) {
