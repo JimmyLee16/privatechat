@@ -407,6 +407,13 @@ export async function deleteCachedMessage(
   const row = await db.messages.get(id);
   if (!row || !isOwnedBy(row, ownerUid)) return;
   await db.messages.delete(id);
+  // Lifecycle §17: xoá cả encrypted local history của message (v3 §10.5).
+  // Fire-and-forget — content store có thể chưa init trên thiết bị này.
+  if (row.owner_uid) {
+    void import("../crypto/local-content")
+      .then((m) => m.deleteLocalContent(row.owner_uid, id))
+      .catch(() => {});
+  }
   const conv = await db.conversations.get(row.conv_id);
   if (conv && conv.owner_uid === row.owner_uid && conv.last_message_id === id) {
     await db.conversations.update(row.conv_id, {

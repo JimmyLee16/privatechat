@@ -94,6 +94,10 @@ export interface EnvelopeV3MsgHeader {
   iek?: string;
   ispk?: string;
   iopk?: string;
+  /** Sender identity group (all-or-none) — crypto-sender thật, khác biệt
+   *  với application-layer authorship khi backfill re-encrypt. */
+  sa?: string;
+  sd?: string;
 }
 
 export interface EnvelopeV3KeywrapHeader {
@@ -125,6 +129,9 @@ export interface EnvelopeV3MsgHeaderInput {
   iek?: string;
   ispk?: string;
   iopk?: string;
+  /** Sender identity group — all-or-none, requires ratchet group. */
+  sa?: string;
+  sd?: string;
 }
 
 export interface EnvelopeV3KeywrapHeaderInput {
@@ -648,9 +655,19 @@ function validateHeaderSchema(
       "suite",
       "v",
     ];
+    // Sender identity group sa/sd (M3-PR5, all-or-none, chỉ hợp lệ cùng
+    // ratchet group): sender account/device THẬT của crypto layer. Backfill
+    // re-encrypt cần phân biệt crypto-sender khỏi original author trong
+    // message row — envelope không có fields này thì receive fallback row
+    // metadata (legacy internal-only, semantic tương đương khi sender=author).
+    const withSender = (list: string[]): string[] =>
+      [...list, "sa", "sd"].sort();
     const keySig = keys.join(",");
-    const isRatchet = keySig === ratchetKeys.join(",");
-    const isInit = keySig === initKeys.join(",");
+    const isRatchet =
+      keySig === ratchetKeys.join(",") || keySig === withSender(ratchetKeys).join(",");
+    const isInit =
+      keySig === initKeys.join(",") || keySig === withSender(initKeys).join(",");
+    const hasSenderGroup = keySig.includes("sa") || keySig.includes("sd");
     if (!isRatchet && !isInit && keySig !== baseKeys.join(",")) {
       return fail(
         "envelope-header-unknown-field",
@@ -680,6 +697,10 @@ function validateHeaderSchema(
       header.iek = expectB64urlField(object, "iek");
       header.ispk = expectPrekeyIdField(object, "ispk");
       header.iopk = expectPrekeyIdField(object, "iopk", true);
+    }
+    if (hasSenderGroup && (isRatchet || isInit)) {
+      header.sa = expectStringField(object, "sa");
+      header.sd = expectStringField(object, "sd");
     }
     return header;
   }
@@ -741,6 +762,12 @@ function canonicalizeHeader(header: EnvelopeV3Header): string {
                 iek: header.iek,
                 iopk: header.iopk!,
                 ispk: header.ispk!,
+              }
+            : {}),
+          ...(header.sa !== undefined
+            ? {
+                sa: header.sa,
+                sd: header.sd!,
               }
             : {}),
         }
@@ -858,6 +885,20 @@ export function buildCanonicalHeaderV3(
         "Init group chỉ hợp lệ cùng ratchet group đầy đủ",
       );
     }
+    const senderPresent = [input.sa, input.sd].some((value) => value !== undefined);
+    const senderComplete = [input.sa, input.sd].every((value) => value !== undefined);
+    if (senderPresent && !senderComplete) {
+      return fail(
+        "envelope-input-invalid",
+        "Sender identity group (sa/sd) phải all-or-none",
+      );
+    }
+    if (senderPresent && !ratchetComplete) {
+      return fail(
+        "envelope-input-invalid",
+        "Sender identity group chỉ hợp lệ cùng ratchet group đầy đủ",
+      );
+    }
     header = {
       dem: "AES-256-GCM",
       kind: "msg",
@@ -869,6 +910,7 @@ export function buildCanonicalHeaderV3(
       ...(initComplete
         ? { iek: input.iek, ispk: input.ispk, iopk: input.iopk }
         : {}),
+      ...(senderComplete ? { sa: input.sa, sd: input.sd } : {}),
     };
     // Chạy qua cùng strict schema của read path để write không bao giờ emit
     // shape mà read reject (field charset/counter validation chung).

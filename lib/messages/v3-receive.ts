@@ -30,7 +30,11 @@ import {
 import { drDeriveRecvKey } from "../crypto/double-ratchet";
 import { establishInboundSession } from "../crypto/session-setup";
 import { encodeDeviceCertPayloadV1 } from "../crypto/device-cert";
-import { hexToBytes } from "../crypto/encoding";
+import { hexToBytes, bytesToUtf8 } from "../crypto/encoding";
+import {
+  readLocalContent,
+  storeLocalContent,
+} from "../crypto/local-content";
 import {
   getSpkPrivateKey,
   getSpkPublicJwk,
@@ -178,6 +182,10 @@ async function decryptV3MessageInner(
   row: CachedMessage,
   me: string,
 ): Promise<string> {
+  // ── read-through encrypted local history (§10.5) ──
+  const cachedPlaintext = await readLocalContent(me, row.id).catch(() => null);
+  if (cachedPlaintext) return bytesToUtf8(cachedPlaintext);
+
   const keys = getDeviceRuntimeKeys(me);
   if (!keys) throw new V3ReceiveError("no-device-keys", "chưa có device keys");
   const stateKey = getV3LocalStateKey(me);
@@ -201,6 +209,14 @@ async function decryptV3MessageInner(
   if (!sessionId) {
     throw new V3ReceiveError("decrypt-failed", "header thiếu sid");
   }
+  // Crypto-sender identity: header sa/sd (M3-PR5) là nguồn truth —
+  // backfill re-encrypt có author gốc trong row khác crypto-sender.
+  // Envelope cũ không có group này (internal-only, sender=author) →
+  // fallback row metadata tương đương semantics.
+  const cryptoSenderAccount =
+    typeof header.sa === "string" ? header.sa : row.sender_id;
+  const cryptoSenderDevice =
+    typeof header.sd === "string" ? header.sd : row.sender_device_id;
 
   // ── session resolution ──────────────────────────────────────────────────
   let loaded = await loadDrSession(stateKey, sessionId);
@@ -213,7 +229,7 @@ async function decryptV3MessageInner(
     }
     // Inbound establish cần cert canonical bytes cả hai phía + prekey privates.
     const devices = await fetchCertPayloads(row.conv_id);
-    const initiatorRow = devices?.find((d) => d.id === row.sender_device_id);
+    const initiatorRow = devices?.find((d) => d.id === cryptoSenderDevice);
     const responderRow = devices?.find((d) => d.id === keys.deviceId);
     if (!initiatorRow || !responderRow) {
       throw new V3ReceiveError("establish-failed", "thiếu cert payload cho establish");
@@ -250,8 +266,8 @@ async function decryptV3MessageInner(
         ),
         initiatorDakPublicJwk: initiatorDak,
         init,
-        initiatorAccount: row.sender_id,
-        initiatorDevice: row.sender_device_id,
+        initiatorAccount: cryptoSenderAccount,
+        initiatorDevice: cryptoSenderDevice,
         responderAccount: me,
         responderDevice: keys.deviceId,
         initiatorCertCanonicalBytes: encodeDeviceCertPayloadV1(
@@ -272,7 +288,7 @@ async function decryptV3MessageInner(
       }
       await persistDrSession(stateKey, inbound.sessionId, inbound.state);
       await savePairIndex(
-        drPairKey(row.sender_id, row.sender_device_id, me, keys.deviceId),
+        drPairKey(cryptoSenderAccount, cryptoSenderDevice, me, keys.deviceId),
         inbound.sessionId,
       );
       if (init.opk) await vaultConsumeOpk(me, init.opk);
@@ -309,8 +325,8 @@ async function decryptV3MessageInner(
     {
       conv: row.conv_id,
       msg: row.id,
-      senderAccount: row.sender_id,
-      senderDevice: row.sender_device_id,
+      senderAccount: cryptoSenderAccount,
+      senderDevice: cryptoSenderDevice,
       recipientAccount: me,
       recipientDevice: keys.deviceId,
       messageType: row.message_type,
@@ -344,6 +360,17 @@ async function decryptV3MessageInner(
     skippedKeysToSave,
     consumedSkippedKeyIds,
   });
+
+  // ── store plaintext vào encrypted local history (§10.5) ──
+  const plaintextBytes = new Uint8Array(opened.plaintext);
+  await storeLocalContent({
+    userId: me,
+    convId: row.conv_id,
+    messageId: row.id,
+    createdAt: row.created_at,
+    plaintextPayload: plaintextBytes,
+    messageType: row.message_type,
+  }).catch(() => "no-key" as const);
 
   return new TextDecoder().decode(opened.plaintext);
 }

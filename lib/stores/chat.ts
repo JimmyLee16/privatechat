@@ -53,6 +53,8 @@ import {
 import { showToast } from "../push/toast";
 import { m3V3ClientEnabled, prepareV3Fanout } from "../messages/v3-send";
 import { decryptV3Message, hydrateV3Envelopes } from "../messages/v3-receive";
+import { storeLocalContent } from "../crypto/local-content";
+import { utf8ToBytes } from "../crypto/encoding";
 import { useUnlockStore } from "./unlock";
 import type { MemberRole } from "./family";
 import type {
@@ -1431,6 +1433,17 @@ export const useChatStore = create<ChatState>((set, get) => {
         });
         if (!isSessionScopeCurrent(scope)) throw new Error("stale_chat_session");
         if (fanout.status === "ready") {
+          // Own-copy vào encrypted local history (§10.5) — message keys của
+          // chính mình cũng one-time, render lại sau reload phải qua store.
+          // Storage fail không chặn send (history degradation, không mất tin).
+          void storeLocalContent({
+            userId: me,
+            convId,
+            messageId: id,
+            createdAt,
+            plaintextPayload: utf8ToBytes(serialized),
+            messageType,
+          }).catch(() => "no-key" as const);
           await enqueue({
             id,
             owner_uid: me,

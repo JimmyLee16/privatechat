@@ -120,6 +120,8 @@ export async function encryptFanout(
           sessionId: session.sessionId,
           ratchet: header,
           init: session.pendingInit ?? undefined,
+          // Crypto-sender thật — backfill re-encrypt khác author gốc (M3-PR5).
+          sender: { account: input.senderAccount, device: input.senderDevice },
         },
         binding,
       },
